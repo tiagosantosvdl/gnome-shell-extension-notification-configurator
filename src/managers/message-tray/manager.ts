@@ -1,108 +1,66 @@
-import * as MessageTray from "resource:///org/gnome/shell/ui/messageTray.js";
 import { InjectionManager } from "resource:///org/gnome/shell/extensions/extension.js";
+import * as MessageTray from "resource:///org/gnome/shell/ui/messageTray.js";
 import type { SettingsManager } from "../../utils/settings.js";
+import { createFullscreenHook } from "./fullscreen.js";
+import { TimeoutAdapter } from "./timeout.js";
+import { UpdateManager } from "./updates.js";
 
-export type UpdateStateHook = (
-  original: () => void,
-  context: { tray: MessageTray.MessageTrayProto },
-) => void;
-
-export type UpdateNotificationTimeoutHook = (
-  original: (timeout: number) => void,
-  timeout: number | null,
-  context: { tray: MessageTray.MessageTrayProto },
-) => number | null;
+export type UpdateStateHook = (original: () => void) => void;
 
 export class MessageTrayManager {
   private injectionManager = new InjectionManager();
 
-  private updateStateHooks: UpdateStateHook[] = [];
-  private updateNotificationTimeoutHooks: UpdateNotificationTimeoutHook[] = [];
+  private updateManager: UpdateManager;
 
-  constructor(private settingsManager: SettingsManager) {}
-
-  registerUpdateStateHook(hook: UpdateStateHook) {
-    this.updateStateHooks.push(hook);
-  }
-
-  registerUpdateNotificationTimeoutHook(hook: UpdateNotificationTimeoutHook) {
-    this.updateNotificationTimeoutHooks.push(hook);
+  constructor(private settingsManager: SettingsManager) {
+    this.updateManager = new UpdateManager(settingsManager);
   }
 
   enable() {
-    this.patchUpdateState();
-    this.patchUpdateNotificationTimeout();
+    const prototype = MessageTray.MessageTray.prototype as unknown as MessageTray.MessageTrayProto;
+    const updateInFullscreen = createFullscreenHook(this.settingsManager);
+    const timeouts = new TimeoutAdapter(this.settingsManager);
+    this.updateManager.enable(prototype);
+
+    this.injectionManager.overrideMethod(
+      prototype,
+      "_updateState",
+      (original) =>
+        function (this: MessageTray.MessageTrayProto) {
+          timeouts.updatePresence(this);
+          updateInFullscreen(() => original.call(this));
+        },
+    );
+
+    this.injectionManager.overrideMethod(
+      prototype,
+      "_showNotificationCompleted",
+      (original) =>
+        function (this: MessageTray.MessageTrayProto) {
+          const duration = timeouts.durationFor(this);
+          if (duration && this._notification?.urgency !== MessageTray.Urgency.CRITICAL) {
+            this._updateNotificationTimeout(duration);
+          } else {
+            original.call(this);
+          }
+        },
+    );
+
+    // The Shell gives a user who returns 2 seconds, which can be less than the time that was left.
+    this.injectionManager.overrideMethod(
+      prototype,
+      "_onIdleMonitorBecameActive",
+      (original) =>
+        function (this: MessageTray.MessageTrayProto) {
+          original.call(this);
+          const duration = timeouts.durationFor(this);
+          if (duration) this._updateNotificationTimeout(duration);
+        },
+    );
   }
 
   disable() {
     this.injectionManager.clear();
-  }
-
-  private patchUpdateState() {
-    const hooks = this.updateStateHooks;
-    const messageTrayProto = MessageTray.MessageTray
-      .prototype as unknown as MessageTray.MessageTrayProto;
-
-    this.injectionManager.overrideMethod(
-      messageTrayProto,
-      "_updateState",
-      (original) =>
-        function (this: MessageTray.MessageTrayProto) {
-          let originalCalled = false;
-
-          for (const hook of hooks) {
-            hook(
-              () => {
-                if (!originalCalled) {
-                  originalCalled = true;
-                  return original.call(this);
-                }
-              },
-              { tray: this },
-            );
-          }
-
-          if (!originalCalled) {
-            return original.call(this);
-          }
-        },
-    );
-  }
-
-  private patchUpdateNotificationTimeout() {
-    const messageTrayProto = MessageTray.MessageTray
-      .prototype as unknown as MessageTray.MessageTrayProto;
-
-    const hooks = this.updateNotificationTimeoutHooks;
-
-    this.injectionManager.overrideMethod(
-      messageTrayProto,
-      "_updateNotificationTimeout",
-      (original) =>
-        function (this: MessageTray.MessageTrayProto, timeout) {
-          let finalTimeout: number | null = timeout;
-
-          for (const hook of hooks) {
-            finalTimeout = hook(
-              (timeout: number) => original.call(this, timeout),
-              finalTimeout,
-              { tray: this },
-            );
-            if (finalTimeout === null) {
-              break;
-            }
-          }
-
-          if (finalTimeout !== null) {
-            return original.call(this, finalTimeout);
-          }
-        },
-    );
-  }
-
-  dispose() {
-    this.disable();
-    this.updateStateHooks = [];
-    this.updateNotificationTimeoutHooks = [];
+    this.updateManager.disable();
   }
 }

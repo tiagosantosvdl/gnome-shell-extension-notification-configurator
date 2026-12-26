@@ -135,9 +135,9 @@ export function parseConfigurationImport(
       candidate.global === undefined
         ? null
         : parseFields(
-            candidate.global,
-            SettingsManager.defaultGlobalConfiguration(),
-          ),
+          candidate.global,
+          SettingsManager.defaultGlobalConfiguration(),
+        ),
     patterns: (candidate.patterns ?? []).map((pattern: unknown) => {
       const matcher = isObject(pattern) ? pattern.matcher : null;
       if (

@@ -1,124 +1,76 @@
 import type Clutter from "gi://Clutter";
 import type St from "gi://St";
 import * as Main from "resource:///org/gnome/shell/ui/main.js";
+import type { EffectiveConfiguration } from "../utils/settings.js";
+import { colorStyle, textStyle } from "./styles.js";
 
-type NotificationMetadata = {
-  sourceName: string;
-  titleText: string;
-  bodyText: string;
+/** The parts of a banner (GNOME Shell js/ui/messageList.js Message), by their place in it. */
+type BannerWidgets = {
+  header: St.Widget | null;
+  icon: St.Widget | null;
+  headerContent: St.Widget | null;
+  source: St.Widget | null;
+  time: St.Widget | null;
+  title: St.Widget | null;
+  body: St.Widget | null;
 };
-
-type NotificationContainer = St.Widget & {
-  notificationConfiguratorMetadata?: NotificationMetadata;
-};
-
-export type NotificationWidgets = {
-  container: St.Widget;
-  sourceText: Clutter.Text | null;
-  source: St.Bin | null;
-  time: St.Bin | null;
-  title: St.Bin | null;
-  body: St.Bin | null;
-  sourceName: string;
-  titleText: string;
-  bodyText: string;
-};
-
-export function getMessageTrayContainer() {
-  return Main.messageTray.get_first_child();
-}
 
 export function getBannerBin() {
   return (Main.messageTray as unknown as { _bannerBin: St.Widget })._bannerBin;
 }
 
-export function getFirstBannerRow() {
-  return (
-    (getBannerBin()
-      ?.get_first_child()
-      ?.get_child_at_index(0)
-      ?.get_child_at_index(0) as St.Widget | null) ?? null
-  );
+function childAt(actor: Clutter.Actor | null, index: number) {
+  return (actor?.get_child_at_index(index) ?? null) as St.Widget | null;
 }
 
-export function hideBannerAppTitleRow() {
-  const appTitleRow = getFirstBannerRow();
-  if (!appTitleRow) return false;
-
-  for (const _ of [0, 1]) {
-    const child = appTitleRow.get_child_at_index(0);
-    child?.get_parent()?.remove_child(child);
-  }
-
-  appTitleRow.set_x_expand(false);
-  appTitleRow.get_parent()?.remove_child(appTitleRow);
-
-  const targetWrapper = getFirstBannerRow();
-
-  targetWrapper?.set_style("margin-top: 2px !important");
-  targetWrapper?.add_child(appTitleRow);
-
-  return true;
-}
-
-function getNotificationMetadata(container: St.Widget) {
-  return (container as NotificationContainer).notificationConfiguratorMetadata;
-}
-
-function setNotificationMetadata(
-  container: St.Widget,
-  metadata: NotificationMetadata,
-) {
-  (container as NotificationContainer).notificationConfiguratorMetadata =
-    metadata;
-}
-
-function readText(actor: Clutter.Actor | null | undefined) {
-  return (actor as Clutter.Text | null)?.text ?? "";
-}
-
-export function resolveNotificationWidgets(
-  messageTrayContainer: Clutter.Actor | null | undefined,
-): NotificationWidgets | null {
-  const container = messageTrayContainer?.get_first_child() as St.Widget | null;
-  if (!container) return null;
-
-  const notification = container.get_first_child();
-  const header =
-    notification?.get_first_child() !== notification?.get_last_child()
-      ? notification?.get_first_child()
-      : null;
-  const headerContent = header?.get_child_at_index(1) as St.BoxLayout | null;
-  const source = headerContent?.get_child_at_index(0) as St.Bin | null;
-  const sourceText = source?.get_first_child() as Clutter.Text | null;
-  const time = headerContent?.get_child_at_index(1) as St.Bin | null;
-  const content = notification?.get_child_at_index(1);
-  const contentBody = content?.get_child_at_index(1) as St.BoxLayout | null;
-  const title = contentBody?.get_child_at_index(0) as St.Bin | null;
-  const body = contentBody?.get_child_at_index(1) as St.Bin | null;
-  const metadata = getNotificationMetadata(container);
-
-  const sourceName = sourceText?.text ?? metadata?.sourceName ?? "";
-  const titleText =
-    readText(title?.get_first_child()) || metadata?.titleText || "";
-  const bodyText =
-    readText(body?.get_first_child()) || metadata?.bodyText || "";
-
-  setNotificationMetadata(container, {
-    sourceName,
-    titleText,
-    bodyText,
-  });
-
+function findWidgets(banner: St.Widget): BannerWidgets {
+  const content = childAt(banner, 0);
+  const header = childAt(content, 0);
+  const headerContent = childAt(header, 1);
+  const text = childAt(childAt(content, 1), 1);
   return {
-    container,
-    sourceText,
-    source,
-    time,
-    title,
-    body,
-    sourceName,
-    titleText,
-    bodyText,
+    header,
+    icon: childAt(header, 0),
+    headerContent,
+    source: childAt(headerContent, 0),
+    time: childAt(headerContent, 1),
+    title: childAt(text, 0),
+    body: childAt(text, 1),
   };
+}
+
+/** Leaves only the buttons of the first row, and puts them at the end of the row below it. */
+function hideTitleRow({ header, icon, headerContent }: BannerWidgets) {
+  const content = header?.get_parent();
+  if (!header || !content) return;
+  icon?.hide();
+  headerContent?.hide();
+  header.set_x_expand(false);
+  content.remove_child(header);
+  const nextRow = childAt(content, 0);
+  nextRow?.set_style("margin-top: 2px !important");
+  nextRow?.add_child(header);
+}
+
+export function styleBanner(banner: St.Widget, configuration: EffectiveConfiguration) {
+  const { margins, theme } = configuration;
+  const widgets = findWidgets(banner);
+  const styles: string[] = [];
+  if (margins) {
+    styles.push(
+      `margin-top: ${margins.top}px;`,
+      `margin-bottom: ${margins.bottom}px;`,
+      `margin-left: ${margins.left}px;`,
+      `margin-right: ${margins.right}px;`,
+    );
+  }
+  if (theme) {
+    styles.push(colorStyle("background", theme.backgroundColor));
+    widgets.source?.set_style(textStyle(theme.appNameColor, theme.appNameFontSize));
+    widgets.time?.set_style(textStyle(theme.timeColor, theme.timeFontSize));
+    widgets.title?.set_style(textStyle(theme.titleColor, theme.titleFontSize));
+    widgets.body?.set_style(textStyle(theme.bodyColor, theme.bodyFontSize));
+  }
+  if (styles.length > 0) banner.set_style(styles.join(" "));
+  if (configuration.hideAppTitleRow) hideTitleRow(widgets);
 }

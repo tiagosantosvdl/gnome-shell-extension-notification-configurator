@@ -17,13 +17,11 @@ export class ActivateAdapter {
       }
 
       const app = windowTracker.get_window_app(window);
-      const sourceName = app?.get_name() ?? window.get_wm_class() ?? null;
-      const title = window.get_title() ?? null;
-      const shouldActivate = settingsManager.shouldActivateWindowOnAttentionFor(
-        sourceName,
-        title,
-        null,
-      );
+      const shouldActivate = settingsManager.configurationFor({
+        appName: app?.get_name() ?? window.get_wm_class() ?? "",
+        title: window.get_title() ?? "",
+        body: null,
+      })?.windowAttention.activateInstead;
 
       if (!shouldActivate) {
         original();

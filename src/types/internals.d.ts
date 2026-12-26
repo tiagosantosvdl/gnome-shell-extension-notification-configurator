@@ -3,6 +3,7 @@ import type Shell from "gi://Shell";
 import {
   type Notification,
   Source,
+  type State,
 } from "resource:///org/gnome/shell/ui/messageTray.js";
 import type { FdoNotificationDaemonProto as RuntimeFdoNotificationDaemonProto } from "resource:///org/gnome/shell/ui/notificationDaemon.js";
 import type { NotificationDaemon as ShellNotificationDaemon } from "@girs/gnome-shell/ui/notificationDaemon";
@@ -92,11 +93,9 @@ declare module "resource:///org/gnome/shell/ui/notificationDaemon.js" {
 
 declare module "resource:///org/gnome/shell/ui/messageTray.js" {
   export * from "@girs/gnome-shell/ui/messageTray";
-  import type {
-    Notification,
-    Source,
-    Urgency,
-  } from "@girs/gnome-shell/ui/messageTray";
+
+  type ShellMessageTray = typeof import("@girs/gnome-shell/ui/messageTray");
+  type ShellNotification = InstanceType<ShellMessageTray["Notification"]>;
 
   export type MessageTrayProto = {
     _updateNotificationTimeout: (timeout: number) => void;
@@ -105,25 +104,28 @@ declare module "resource:///org/gnome/shell/ui/messageTray.js" {
     _updateShowingNotification: () => void;
     _hideNotification: (animate: boolean) => void;
     _showNotificationCompleted: () => void;
+    _onIdleMonitorBecameActive: () => void;
     _hideNotificationCompleted: () => void;
     _resetNotificationLeftTimeout: () => void;
+    _expandBanner: (autoExpanding: boolean) => void;
+    _expireNotification: () => void;
     _notificationFocusGrabber: { ungrabFocus: () => void };
-    _userActiveWhileNotificationShown?: boolean;
-    _banner:
-      | import("@girs/gnome-shell/ui/messageList").NotificationMessage
-      | null;
+    _userActiveWhileNotificationShown: boolean;
+    _busy: boolean;
+    _notification: ShellNotification | null;
+    _notificationRemoved: boolean;
+    _notificationExpired: boolean;
+    _notificationQueue: ShellNotification[];
+    _updatingState: boolean;
+    _banner: { opacity: number; disconnectObject: (object: object) => void } | null;
     _bannerBin: import("gi://St").default.Widget & {
       ease: (params: Record<string, unknown>) => void;
     };
-    _notificationState: number;
+    _notificationState: State;
   };
 
-  export type NotificationProto = {
-    setUrgency: (urgency: Urgency) => void;
-  };
-
-  export type SourceProto = Source & {
-    notifications: Notification[];
-    _onNotificationDestroy: (notification: Notification) => void;
+  export type SourceProto = Omit<InstanceType<ShellMessageTray["Source"]>, "notifications"> & {
+    notifications: ShellNotification[];
+    _onNotificationDestroy: (notification: ShellNotification) => void;
   };
 }

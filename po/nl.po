@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Notification Configurator 3\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-04-13 23:58+0200\n"
+"POT-Creation-Date: 2026-12-23 12:27+0100\n"
 "PO-Revision-Date: 2025-07-14 18:59+0200\n"
 "Last-Translator: Heimen Stoffels <vistausss@fastmail.com>\n"
 "Language-Team: \n"
@@ -16,378 +16,589 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "X-Generator: Poedit 3.6\n"
 
-#: dist/prefs.js:58
+#: _build/prefs.js:20
+msgid "Background"
+msgstr "Achtergrond"
+
+#: _build/prefs.js:26 _build/prefs.js:174 _build/prefs.js:217
+#: _build/prefs.js:782 _build/preferences/labels.js:7
+#: _build/preferences/sync.js:197
+msgid "Title"
+msgstr "Titel"
+
+#: _build/prefs.js:32
+msgid "Body Text"
+msgstr "Inhoud"
+
+#: _build/prefs.js:38 _build/prefs.js:173 _build/prefs.js:212
+#: _build/prefs.js:777 _build/preferences/labels.js:6
+#: _build/preferences/sync.js:196
+msgid "App Name"
+msgstr "Toepassingsnaam"
+
+#: _build/prefs.js:44
+msgid "Time"
+msgstr "Tijdstip"
+
+#: _build/prefs.js:60 _build/prefs.js:75 _build/preferences/sync.js:153
 msgid "Global"
 msgstr "Globaal"
 
-#: dist/prefs.js:64
+#: _build/prefs.js:66
 msgid "Patterns"
 msgstr "Patronen"
 
-#: dist/prefs.js:93 dist/prefs.js:183
+#: _build/prefs.js:109 _build/prefs.js:198 _build/preferences/labels.js:4
 msgid "Enabled"
 msgstr "Ingeschakeld"
 
-#: dist/prefs.js:94
+#: _build/prefs.js:110
 msgid "Master switch for all notification configuration"
 msgstr "Hoofdschakelaar voor alle meldingsconfiguratie"
 
-#: dist/prefs.js:107
+#: _build/prefs.js:123
 msgid "Notification Patterns"
 msgstr "Meldingspatronen"
 
-#: dist/prefs.js:108
+#: _build/prefs.js:124
 msgid "Per-pattern overrides that apply to matching notifications"
 msgstr ""
 "Aanpassingen per patroon die van toepassing zijn op overeenkomende meldingen"
 
-#: dist/prefs.js:120
+#: _build/prefs.js:136
 msgid "New Pattern"
 msgstr "Nieuw patroon"
 
-#: dist/prefs.js:142
+#: _build/prefs.js:161 _build/preferences/sync.js:163
 msgid "Unnamed Pattern"
 msgstr "Naamloos patroon"
 
-#: dist/prefs.js:164
-msgid "No matchers configured"
-msgstr "Geen overeenkomsten ingesteld"
-
-#: dist/prefs.js:170
-msgid "Pattern Identity"
-msgstr "Patroonidentiteit"
-
-#: dist/prefs.js:174
-msgid "Short Name"
-msgstr "Korte naam"
-
-#: dist/prefs.js:184
-msgid "Enable this pattern override"
-msgstr "Patroonaanpassing inschakelen"
-
-#: dist/prefs.js:193
-msgid "Matchers"
-msgstr "Overeenkomsten"
-
-#: dist/prefs.js:194
-msgid "RegExp patterns to match notifications"
-msgstr "Reguliere uitdrukkingen om meldingen te filteren"
-
-#: dist/prefs.js:197 dist/prefs.js:762
-msgid "App Name"
-msgstr "Toepassingsnaam"
-
-#: dist/prefs.js:202 dist/prefs.js:767
-msgid "Title"
-msgstr "Titel"
-
-#: dist/prefs.js:207 dist/prefs.js:772
+#: _build/prefs.js:175 _build/prefs.js:222 _build/prefs.js:787
+#: _build/preferences/labels.js:8 _build/preferences/sync.js:198
 msgid "Body"
 msgstr "Inhoud"
 
-#: dist/prefs.js:213
+#: _build/prefs.js:179
+msgid "No matchers configured"
+msgstr "Geen overeenkomsten ingesteld"
+
+#: _build/prefs.js:185
+msgid "Pattern Identity"
+msgstr "Patroonidentiteit"
+
+#: _build/prefs.js:189 _build/preferences/labels.js:5
+msgid "Short Name"
+msgstr "Korte naam"
+
+#: _build/prefs.js:199
+msgid "Enable this pattern override"
+msgstr "Patroonaanpassing inschakelen"
+
+#: _build/prefs.js:208
+msgid "Matchers"
+msgstr "Overeenkomsten"
+
+#: _build/prefs.js:209
+msgid ""
+"RegExp patterns to match notifications. A pattern without any matches "
+"nothing."
+msgstr ""
+"Reguliere uitdrukkingen om meldingen te filteren. Een patroon zonder "
+"uitdrukking komt met niets overeen."
+
+#: _build/prefs.js:228
 msgid "Filtering"
 msgstr "Filteren"
 
-#: dist/prefs.js:214
+#: _build/prefs.js:229
 msgid "Block or hide matching notifications"
 msgstr "Blokkeer of verberg overeenkomende meldingen"
 
-#: dist/prefs.js:218
+#: _build/prefs.js:233 _build/preferences/labels.js:18
+#: _build/preferences/sync.js:199
 msgid "Filter Action"
 msgstr "Filteractie"
 
-#: dist/prefs.js:219
+#: _build/prefs.js:234
 msgid "What to do with matching notifications"
 msgstr "Wat er met overeenkomende meldingen moet gebeuren"
 
-#: dist/prefs.js:222 dist/prefs.js:341
+#: _build/prefs.js:237 _build/prefs.js:356 _build/preferences/sync.js:144
 msgid "Hide notification"
 msgstr "Melding verbergen"
 
-#: dist/prefs.js:223 dist/prefs.js:340
+#: _build/prefs.js:238 _build/prefs.js:355 _build/preferences/sync.js:144
 msgid "Close notification"
 msgstr "Melding sluiten"
 
-#: dist/prefs.js:233
+#: _build/prefs.js:248 _build/preferences/labels.js:17
 msgid "Enable Filtering"
 msgstr "Filteren inschakelen"
 
-#: dist/prefs.js:234
+#: _build/prefs.js:249
 msgid "Apply filter action to matching notifications"
 msgstr "Filteractie toepassen op overeenkomende meldingen"
 
-#: dist/prefs.js:249
+#: _build/prefs.js:264
 msgid "Delete Pattern"
 msgstr "Patroon verwijderen"
 
-#: dist/prefs.js:264
+#: _build/prefs.js:279
 msgid "Pattern"
 msgstr "Patroon"
 
-#: dist/prefs.js:274
+#: _build/prefs.js:289
 msgid "Notification Center"
 msgstr "Meldingencentrum"
 
-#: dist/prefs.js:275
+#: _build/prefs.js:290
 msgid "Control how matching notifications stack together"
 msgstr "Bepaal hoe overeenkomende meldingen worden gegroepeerd"
 
-#: dist/prefs.js:279
+#: _build/prefs.js:294 _build/preferences/labels.js:19
 msgid "Disable Stacking"
 msgstr "Stapelen uitschakelen"
 
-#: dist/prefs.js:280
-msgid "Create a separate entry for each matching notification"
-msgstr "Maak een afzonderlijk item voor elke overeenkomende melding"
+#: _build/prefs.js:295
+msgid ""
+"Create a separate entry for each matching notification. Apps that use the "
+"GTK notification service stay stacked."
+msgstr ""
+"Maak een afzonderlijk item voor elke overeenkomende melding. Toepassingen "
+"die de GTK-meldingendienst gebruiken, blijven gestapeld."
 
-#: dist/prefs.js:289
+#: _build/prefs.js:304 _build/preferences/labels.js:20
 msgid "Maximum Per Source"
 msgstr "Maximum per bron"
 
-#: dist/prefs.js:290
+#: _build/prefs.js:305
 msgid "Number of notifications kept for one application"
 msgstr "Aantal meldingen dat per toepassing wordt bewaard"
 
-#: dist/prefs.js:316
+#: _build/prefs.js:331
 msgid "Rate Limiting"
 msgstr "Hoeveelheid beperken"
 
-#: dist/prefs.js:317
+#: _build/prefs.js:332
 msgid "Control notification frequency per application"
 msgstr "Geef aan hoeveel meldingen een toepassing mag tonen"
 
-#: dist/prefs.js:321
+#: _build/prefs.js:336 _build/preferences/labels.js:22
 msgid "Notification Threshold"
 msgstr "Tijd tussen meldingen"
 
-#: dist/prefs.js:322
+#: _build/prefs.js:337
 msgid "Time in milliseconds before allowing duplicate notifications"
 msgstr ""
 "De tijd (in milliseconden) voordat dubbele meldingen getoond mogen worden"
 
-#: dist/prefs.js:336
+#: _build/prefs.js:351
 msgid "Action"
 msgstr "Actie"
 
-#: dist/prefs.js:337
+#: _build/prefs.js:352
 msgid "What to do with rate-limited notifications"
 msgstr "Wat er met beperkte meldingen moet gebeuren"
 
-#: dist/prefs.js:350
+#: _build/prefs.js:365 _build/preferences/labels.js:21
 msgid "Enable Rate Limiting"
 msgstr "Hoeveelheidsbeperking inschakelen"
 
-#: dist/prefs.js:351
+#: _build/prefs.js:366
 msgid "Prevent duplicate notifications within threshold time"
 msgstr "Voorkom dubbele meldingen binnen de ingestelde tijdspanne"
 
-#: dist/prefs.js:373
+#: _build/prefs.js:388
 msgid "Notification Timeout"
 msgstr "Meldingen verbergen na"
 
-#: dist/prefs.js:374
+#: _build/prefs.js:389
 msgid "Control how long notifications stay visible"
 msgstr "Geef aan hoelang meldingen getoond dienen te worden"
 
-#: dist/prefs.js:378
+#: _build/prefs.js:393 _build/preferences/labels.js:25
 msgid "Timeout Duration"
 msgstr "Time-outduur"
 
-#: dist/prefs.js:379
+#: _build/prefs.js:394
 msgid "Time in milliseconds before auto-dismiss (0 = never dismiss)"
 msgstr ""
 "De tijd (in milliseconden) voordat meldingen worden verborgen (0 = nooit)"
 
-#: dist/prefs.js:393
+#: _build/prefs.js:408 _build/preferences/labels.js:26
 msgid "Ignore Idle State"
 msgstr "Inactiviteit negeren"
 
-#: dist/prefs.js:394
-msgid "Keep showing notifications even when user is idle"
-msgstr "Blijf meldingen tonen, zelfs als de gebruiker in kwestie inactief is"
+#: _build/prefs.js:409
+msgid "Dismiss notifications on time even when user is idle"
+msgstr "Meldingen op tijd verbergen, ook als de gebruiker inactief is"
 
-#: dist/prefs.js:402
+#: _build/prefs.js:417 _build/preferences/labels.js:24
 msgid "Enable Timeout Override"
 msgstr "Time-outaanpassing inschakelen"
 
-#: dist/prefs.js:403
+#: _build/prefs.js:418
 msgid "Override default notification timeout"
 msgstr "Standaard meldingstime-out aanpassen"
 
-#: dist/prefs.js:425
+#: _build/prefs.js:440
 msgid "Urgency"
 msgstr "Urgentie"
 
-#: dist/prefs.js:429
+#: _build/prefs.js:444 _build/preferences/labels.js:27
 msgid "Force Normal Urgency"
 msgstr "Normaal urgentieniveau gebruiken"
 
-#: dist/prefs.js:430
+#: _build/prefs.js:445
 msgid "Make all notifications use normal urgency level"
 msgstr "Toon alle meldingen zonder verhoogde of verlaagde urgentie"
 
-#: dist/prefs.js:446
+#: _build/prefs.js:461
 msgid "Window Attention"
 msgstr "Vensteraandacht"
 
-#: dist/prefs.js:447
+#: _build/prefs.js:462
 msgid "Control what happens when a window demands attention"
 msgstr "Bepaal wat er gebeurt als een venster aandacht vraagt"
 
-#: dist/prefs.js:451
+#: _build/prefs.js:466 _build/preferences/labels.js:47
 msgid "Activate Window Instead of Notifying"
 msgstr "Venster activeren in plaats van melden"
 
-#: dist/prefs.js:452
+#: _build/prefs.js:467
 msgid "Switch directly to the window instead of showing a notification"
 msgstr ""
 "Schakel direct over naar het venster in plaats van een melding te tonen"
 
-#: dist/prefs.js:468
+#: _build/prefs.js:483
 msgid "Display"
 msgstr "Weergave"
 
-#: dist/prefs.js:473
+#: _build/prefs.js:488 _build/preferences/labels.js:28
 msgid "Enable Notifications in Fullscreen"
 msgstr "Meldingen in schermvullende weergave inschakelen"
 
-#: dist/prefs.js:474
+#: _build/prefs.js:489
 msgid "Show notifications even when applications are in fullscreen"
 msgstr ""
 "Toon meldingen, zelfs als toepassingen de schermvullende weergave gebruiken"
 
-#: dist/prefs.js:484
+#: _build/prefs.js:499 _build/preferences/labels.js:29
 msgid "Horizontal Alignment"
 msgstr "Horizontale uitlijning"
 
-#: dist/prefs.js:485
+#: _build/prefs.js:500
 msgid "Horizontal position of notifications on screen"
 msgstr "Horizontale positie van meldingen op het scherm"
 
-#: dist/prefs.js:488 dist/prefs.js:505
+#: _build/prefs.js:503 _build/prefs.js:520
 msgid "Fill"
 msgstr "Vullen"
 
-#: dist/prefs.js:489
+#: _build/prefs.js:504
 msgid "Left"
 msgstr "Links"
 
-#: dist/prefs.js:490 dist/prefs.js:507
+#: _build/prefs.js:505 _build/prefs.js:522
 msgid "Center"
 msgstr "Midden"
 
-#: dist/prefs.js:491
+#: _build/prefs.js:506
 msgid "Right"
 msgstr "Rechts"
 
-#: dist/prefs.js:501
+#: _build/prefs.js:516 _build/preferences/labels.js:30
 msgid "Vertical Alignment"
 msgstr "Verticale uitlijning"
 
-#: dist/prefs.js:502
+#: _build/prefs.js:517
 msgid "Vertical position of notifications on screen"
 msgstr "Verticale positie van meldingen op het scherm"
 
-#: dist/prefs.js:506
+#: _build/prefs.js:521
 msgid "Top"
 msgstr "Bovenaan"
 
-#: dist/prefs.js:508
+#: _build/prefs.js:523
 msgid "Bottom"
 msgstr "Onderaan"
 
-#: dist/prefs.js:529
+#: _build/prefs.js:544
 msgid "Appearance"
 msgstr "Vormgeving"
 
-#: dist/prefs.js:530
+#: _build/prefs.js:545
 msgid "Customize notification styles and margins"
 msgstr "Pas meldingsstijlen en marges aan"
 
-#: dist/prefs.js:534
+#: _build/prefs.js:549 _build/preferences/labels.js:31
 msgid "Hide App Title Row"
 msgstr "App-titelrij verbergen"
 
-#: dist/prefs.js:535
+#: _build/prefs.js:550
 msgid "Hide title and time row"
 msgstr "Titel- en tijdsrij verbergen"
 
-#: dist/prefs.js:542
+#: _build/prefs.js:557 _build/preferences/labels.js:32
 msgid "Enable Custom Styles"
 msgstr "Aangepaste stijlen inschakelen"
 
-#: dist/prefs.js:543
+#: _build/prefs.js:558
 msgid "Apply custom styles to notifications"
 msgstr "Aangepaste stijlen toepassen op meldingen"
 
-#: dist/prefs.js:548
+#: _build/prefs.js:563 _build/preferences/labels.js:43
 msgid "Margin Top"
 msgstr "Marge boven"
 
-#: dist/prefs.js:562
+#: _build/prefs.js:577 _build/preferences/labels.js:44
 msgid "Margin Bottom"
 msgstr "Marge onder"
 
-#: dist/prefs.js:576
+#: _build/prefs.js:591 _build/preferences/labels.js:45
 msgid "Margin Left"
 msgstr "Marge links"
 
-#: dist/prefs.js:590
+#: _build/prefs.js:605 _build/preferences/labels.js:46
 msgid "Margin Right"
 msgstr "Marge rechts"
 
-#: dist/prefs.js:604
+#: _build/prefs.js:619 _build/preferences/labels.js:42
 msgid "Enable Custom Margins"
 msgstr "Eigen marges inschakelen"
 
-#: dist/prefs.js:605
+#: _build/prefs.js:620
 msgid "Apply custom margins to notifications"
 msgstr "Eigen marges toepassen op meldingen"
 
-#: dist/prefs.js:668
+#: _build/prefs.js:683
 msgid "Override"
 msgstr "Aanpassing"
 
-#: dist/prefs.js:669
+#: _build/prefs.js:684
 msgid "Override global setting for this pattern"
 msgstr "Globale instelling aanpassen voor dit patroon"
 
-#: dist/prefs.js:723
+#: _build/prefs.js:738
 msgid "px"
 msgstr "px"
 
-#: dist/prefs.js:758
+#: _build/prefs.js:773
 msgid "Test Notifications"
 msgstr "Meldingen uitproberen"
 
-#: dist/prefs.js:764
+#: _build/prefs.js:779
 msgid "Test Application Name"
 msgstr "Toepassingsnaam uitproberen"
 
-#: dist/prefs.js:769
+#: _build/prefs.js:784
 msgid "Test Notification Title"
 msgstr "Meldingstitel voorvertonen"
 
-#: dist/prefs.js:774
+#: _build/prefs.js:789
 msgid "Test Notification Body"
 msgstr "Meldingsinhoud voorvertonen"
 
-#: dist/prefs.js:779
+#: _build/prefs.js:794
 msgid "Send Test Notification"
 msgstr "Testmelding versturen"
 
-#: dist/prefs.js:784
+#: _build/prefs.js:799
+msgid "notify-send was not found. Install it and try again."
+msgstr "notify-send is niet gevonden. Installeer het en probeer het opnieuw."
+
+#: _build/prefs.js:810
 msgid "Test App"
 msgstr "Toepassingstest"
 
-#: dist/prefs.js:785
+#: _build/prefs.js:811
 msgid "Test Notification"
 msgstr "Testmelding"
 
-#: dist/prefs.js:786
+#: _build/prefs.js:812
 msgid "This is a test notification"
 msgstr "Dit is een testmelding"
+
+#: _build/preferences/labels.js:9
+msgid "Override Notification Center"
+msgstr "Meldingencentrum aanpassen"
+
+#: _build/preferences/labels.js:10
+msgid "Override Rate Limiting"
+msgstr "Hoeveelheidsbeperking aanpassen"
+
+#: _build/preferences/labels.js:11
+msgid "Override Notification Timeout"
+msgstr "Verbergen van meldingen aanpassen"
+
+#: _build/preferences/labels.js:12
+msgid "Override Urgency"
+msgstr "Urgentie aanpassen"
+
+#: _build/preferences/labels.js:13
+msgid "Override Display"
+msgstr "Weergave aanpassen"
+
+#: _build/preferences/labels.js:14
+msgid "Override Custom Styles"
+msgstr "Aangepaste stijlen aanpassen"
+
+#: _build/preferences/labels.js:15
+msgid "Override Custom Margins"
+msgstr "Eigen marges aanpassen"
+
+#: _build/preferences/labels.js:16
+msgid "Override Window Attention"
+msgstr "Vensteraandacht aanpassen"
+
+#: _build/preferences/labels.js:23
+msgid "Rate Limiting Action"
+msgstr "Actie bij hoeveelheidsbeperking"
+
+#: _build/preferences/labels.js:33
+msgid "App Name Color"
+msgstr "Kleur van toepassingsnaam"
+
+#: _build/preferences/labels.js:34
+msgid "Time Color"
+msgstr "Kleur van tijd"
+
+#: _build/preferences/labels.js:35
+msgid "Background Color"
+msgstr "Achtergrondkleur"
+
+#: _build/preferences/labels.js:36
+msgid "Title Color"
+msgstr "Kleur van titel"
+
+#: _build/preferences/labels.js:37
+msgid "Body Text Color"
+msgstr "Kleur van inhoud"
+
+#: _build/preferences/labels.js:38
+msgid "App Name Font Size"
+msgstr "Tekengrootte van toepassingsnaam"
+
+#: _build/preferences/labels.js:39
+msgid "Time Font Size"
+msgstr "Tekengrootte van tijd"
+
+#: _build/preferences/labels.js:40
+msgid "Title Font Size"
+msgstr "Tekengrootte van titel"
+
+#: _build/preferences/labels.js:41
+msgid "Body Text Font Size"
+msgstr "Tekengrootte van inhoud"
+
+#: _build/preferences/sync.js:11
+msgid "Sync"
+msgstr "Synchronisatie"
+
+#: _build/preferences/sync.js:15
+msgid ""
+"Export your settings or import selected settings from a configuration file."
+msgstr ""
+"Exporteer uw instellingen of importeer gekozen instellingen uit een "
+"configuratiebestand."
+
+#: _build/preferences/sync.js:26
+msgid "Configuration could not be transferred"
+msgstr "De configuratie kon niet worden overgezet"
+
+#: _build/preferences/sync.js:29
+msgid "Close"
+msgstr "Sluiten"
+
+#: _build/preferences/sync.js:34
+msgid "Export configuration"
+msgstr "Configuratie exporteren"
+
+#: _build/preferences/sync.js:35 _build/preferences/sync.js:168
+msgid "Import configuration"
+msgstr "Configuratie importeren"
+
+#: _build/preferences/sync.js:63
+msgid "Configuration exported"
+msgstr "Configuratie geëxporteerd"
+
+#: _build/preferences/sync.js:76
+msgid "Could not read the configuration file."
+msgstr "Het configuratiebestand kon niet worden gelezen."
+
+#: _build/preferences/sync.js:101 _build/preferences/sync.js:171
+msgid "Cancel"
+msgstr "Annuleren"
+
+#: _build/preferences/sync.js:102
+msgid "Save"
+msgstr "Opslaan"
+
+#: _build/preferences/sync.js:102
+msgid "Open"
+msgstr "Openen"
+
+#: _build/preferences/sync.js:105
+msgid "Configuration files (*.json)"
+msgstr "Configuratiebestanden (*.json)"
+
+#: _build/preferences/sync.js:169
+msgid ""
+"Select what to import. Expand conflicts to choose which existing settings to "
+"replace."
+msgstr ""
+"Kies wat u wilt importeren. Vouw conflicten uit om te kiezen welke bestaande "
+"instellingen worden vervangen."
+
+#: _build/preferences/sync.js:172 _build/preferences/sync.js:188
+msgid "Import"
+msgstr "Importeren"
+
+#: _build/preferences/sync.js:191
+msgid "Import global settings"
+msgstr "Globale instellingen importeren"
+
+#: _build/preferences/sync.js:193
+msgid "Matches an existing pattern"
+msgstr "Komt overeen met een bestaand patroon"
+
+#: _build/preferences/sync.js:194
+msgid "Add as a new pattern"
+msgstr "Toevoegen als nieuw patroon"
+
+#: _build/preferences/sync.js:216
+msgid "Setting"
+msgstr "Instelling"
+
+#: _build/preferences/sync.js:258
+msgid ""
+"Settings changed while the import was open. Select the file again to review "
+"the latest conflicts."
+msgstr ""
+"De instellingen zijn gewijzigd terwijl de import open was. Kies het bestand "
+"opnieuw om de laatste conflicten te bekijken."
+
+#: _build/preferences/sync.js:281
+msgid "Global settings could not be saved."
+msgstr "De globale instellingen konden niet worden opgeslagen."
+
+#: _build/preferences/sync.js:286
+msgid "Patterns could not be saved."
+msgstr "De patronen konden niet worden opgeslagen."
+
+#: _build/preferences/sync.js:290
+msgid "Configuration imported"
+msgstr "Configuratie geïmporteerd"
+
+#~ msgid "RegExp patterns to match notifications"
+#~ msgstr "Reguliere uitdrukkingen om meldingen te filteren"
+
+#~ msgid "Create a separate entry for each matching notification"
+#~ msgstr "Maak een afzonderlijk item voor elke overeenkomende melding"
+
+#~ msgid "Keep showing notifications even when user is idle"
+#~ msgstr ""
+#~ "Blijf meldingen tonen, zelfs als de gebruiker in kwestie inactief is"
 
 #~ msgid "General"
 #~ msgstr "Algemeen"
@@ -466,15 +677,6 @@ msgstr "Dit is een testmelding"
 
 #~ msgid "App name matches regex:"
 #~ msgstr "Reguliere uitdrukking van toepassingsnaam:"
-
-#~ msgid "Background"
-#~ msgstr "Achtergrond"
-
-#~ msgid "Body Text"
-#~ msgstr "Inhoud"
-
-#~ msgid "Time"
-#~ msgstr "Tijdstip"
 
 #~ msgid "App Name:"
 #~ msgstr "Toepassingsnaam:"

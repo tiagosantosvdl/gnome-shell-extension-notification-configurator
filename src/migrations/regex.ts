@@ -153,9 +153,7 @@ function createPatternConfigurations(
     }
   }
 
-  const blockList = safeParseArray(oldSettings.get_string("block-list")) as
-    | LegacyFilter[]
-    | [];
+  const blockList = safeParseArray(oldSettings.get_string("block-list")) as LegacyFilter[];
   for (const candidate of blockList) {
     const matcher = {
       title: asString(candidate.title),
@@ -216,7 +214,7 @@ function asString(value: unknown): string {
 
 function safeParseObject(value: string): Record<string, unknown> | null {
   try {
-    const parsed = JSON.parse(value);
+    const parsed: unknown = JSON.parse(value);
     if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
       return parsed as Record<string, unknown>;
     }
@@ -228,9 +226,9 @@ function safeParseObject(value: string): Record<string, unknown> | null {
 
 function safeParseArray(value: string): unknown[] {
   try {
-    const parsed = JSON.parse(value);
+    const parsed: unknown = JSON.parse(value);
     if (Array.isArray(parsed)) {
-      return parsed;
+      return parsed as unknown[];
     }
     return [];
   } catch {

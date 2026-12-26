@@ -3,7 +3,7 @@ import GLib from "gi://GLib";
 import Gio from "gi://Gio";
 import Gtk from "gi://Gtk";
 import { gettext as _ } from "resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js";
-import { SettingsManager } from "../utils/settings.js";
+import { type PatternConfiguration, SettingsManager } from "../utils/settings.js";
 import type { ConfigurationImport, ImportEntry } from "../utils/sync.js";
 import {
   createImportEntry,
@@ -78,11 +78,11 @@ export function buildSyncPage(
               new GLib.Bytes(new TextEncoder().encode(`${contents}\n`)),
               null,
               false,
-              Gio.FileCreateFlags.PRIVATE |
-                Gio.FileCreateFlags.REPLACE_DESTINATION,
-              cancellable,
+              Gio.FileCreateFlags.PRIVATE
+                | Gio.FileCreateFlags.REPLACE_DESTINATION,
+              null, // cancelling would leave an empty file: closing the window lets it finish
               (_file, saved) => {
-                group.set_sensitive(true);
+                if (!cancellable.is_cancelled()) group.set_sensitive(true);
                 try {
                   file.replace_contents_finish(saved);
                   if (!cancellable.is_cancelled())
@@ -170,6 +170,15 @@ export function buildSyncPage(
   return page;
 }
 
+/** What a pattern does with the notifications it matches after the import, when it filters them. */
+function filterLabel({ incoming, patternIndex }: ImportEntry, patterns: PatternConfiguration[]): string {
+  if (patternIndex === null) return "";
+  const current = patterns[patternIndex] ?? SettingsManager.defaultPatternConfiguration();
+  const { filtering } = mergeConfiguration(current, incoming);
+  if (!filtering.enabled) return "";
+  return filtering.action === "close" ? _("Close notification") : _("Hide notification");
+}
+
 function showImportDialog(
   window: Adw.PreferencesWindow,
   settings: Gio.Settings,
@@ -253,25 +262,27 @@ function showImportDialog(
       [_("App Name"), entry.incoming.get("matcher.appName")],
       [_("Title"), entry.incoming.get("matcher.title")],
       [_("Body"), entry.incoming.get("matcher.body")],
+      [_("Filter Action"), filterLabel(entry, patterns)],
     ]
-      .filter(
-        ([, matcher]) => typeof matcher === "string" && matcher.length > 0,
-      )
-      .map(([label, matcher]) => `${label}: ${matcher}`);
+      .filter(([, matcher]) => typeof matcher === "string" && matcher.length > 0)
+      .map((parts) => parts.join(": "));
     const row = new Adw.ExpanderRow({
-      title: entry.title,
-      subtitle: [subtitle, ...matchers].join(" · "),
       use_markup: false,
       enable_expansion: entry.conflicts.size > 0,
     });
+    // Texts from a file, set after the row has turned markup off
+    row.set_title(entry.title);
+    row.set_subtitle([subtitle, ...matchers].join(" · "));
     row.add_prefix(checkbox);
     for (const [path, current] of entry.conflicts) {
       const conflict = new Adw.ActionRow({
-        title: labels.get(path) ?? _("Setting"),
-        subtitle: `${JSON.stringify(current)} → ${JSON.stringify(entry.incoming.get(path))}`,
         use_markup: false,
         subtitle_lines: 2,
       });
+      conflict.set_title(labels.get(path) ?? _("Setting"));
+      conflict.set_subtitle(
+        `${JSON.stringify(current)} → ${JSON.stringify(entry.incoming.get(path))}`,
+      );
       const replace = new Gtk.CheckButton({
         active: true,
         valign: Gtk.Align.CENTER,

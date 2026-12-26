@@ -1,149 +1,78 @@
-<h1 align="center">
-	<img style="width:64px" src="./assets/logo.png" alt="Logo"><br>
-  GNOME Notification Configurator<br>
-  <img style="width:512px" src="./assets/preview.png" alt="Screenshot">
-</h1>
-<p align="center"><strong>Advanced GNOME notification capabilities including rate limiting, custom color theming per application, and notification positioning</strong></p>
+# Notification Configurator (modified version)
 
-<div align="center">
+[![GNOME 46–51](https://img.shields.io/badge/GNOME-46--51-blue.svg)](metadata.json)
+[![License: GPL v3 or later](https://img.shields.io/badge/License-GPLv3%2B-blue.svg)](LICENSE)
 
-<a href="https://coff.ee/exposedcat" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/default-orange.png" alt="Buy Me A Coffee" height="41" width="174"></a>
+A modified version of [Notification Configurator](https://github.com/ExposedCat/gnome-notification-configurator), a GNOME
+Shell extension that sets the place, filters, duration and look of notifications.
 
-[![](https://img.shields.io/badge/author%20blog%20on-Telegram-informational?style=for-the-badge&logo=telegram&logoColor=26A5E4&color=26A5E4)](https://t.me/ExposedCatDev)
-[![](https://img.shields.io/badge/author-Reddit-informational?style=for-the-badge&logo=reddit&logoColor=FF5700&color=FF5700)](https://www.reddit.com/user/ExposedCatDev)
+![Notification Configurator](assets/preview.png)
 
-</div>
+This repository is a published copy. It takes no issues or contributions.
 
-<br>
+## What is different
 
-## Features
-
-- **Global and Pattern-Based Rules** - Configure default behavior globally or
-  create enabled/disabled per-pattern overrides matched by case-insensitive
-  regular expressions for app name, title, and body text
-- **Notification Filtering** - Hide or close matching notifications before they
-  appear
-- **Notification Rate Limiting** - Hide or close frequent notifications from the
-  same application within a configurable time threshold
-- **Notification Center Controls** - Disable stacking for matching
-  notifications and set how many notifications are kept per source
-- **Notification Timeout** - Configure auto-dismiss timing, keep notifications
-  visible while idle, or set timeout to `0` to keep notifications until dismissed
-- **Urgency Control** - Force notifications to normal urgency when needed
-- **Window Attention Handling** - Activate attention-requesting windows instead
-  of showing a notification
-- **Fullscreen Notifications** - Enable or disable notifications while
-  applications are running in fullscreen mode
-- **Notification Positioning** - Set horizontal alignment (fill, left, center,
-  right) and vertical alignment (fill, top, center, bottom)
-- **Custom Appearance** - Hide the app title/time row, customize background,
-  title, body, app name, and time colors, and adjust text sizes
-- **Custom Margins** - Add top, bottom, left, and right notification margins
-- **Configuration Sync** - Export globals and patterns to a JSON file, or import
-  selected entries. Expand conflicts to preserve individual non-default settings;
-  patterns with identical app name, title, and body matchers are merged in place
-- **Test Notifications** - Send sample notifications from the preferences window
-  to preview matching and styling changes
+- Rate limiting drops only real duplicates: the same application, title and text. Critical notifications always arrive.
+- Filtered and dropped notifications are closed properly: the program is told, and they do not return at the next login.
+- Banners at the bottom or in the center play their sound, count as read and open when they are critical.
+- The timeout and idle settings of a pattern work, and a pattern for one setting does not block later ones for others.
+- A pattern without expressions matches nothing.
+- An import shows which patterns hide or close notifications.
+- An update that arrives while a banner closes brings the banner back.
 
 ## Installation
 
-### Extension Manager (Recommended)
+Download the package and `SHA256SUMS` from the
+[latest release](https://github.com/tiagosantosvdl/gnome-shell-extension-notification-configurator/releases/latest), and check it with
+`sha256sum --check --ignore-missing SHA256SUMS`.
 
-- Install
-  [Extension Manager](https://flathub.org/apps/com.mattjakeman.ExtensionManager)
-- Search For `Notification Configurator` in `Browse` tab
-- Select the extension and click `Install`
+- **Debian and Ubuntu:** `sudo apt install ./gnome-shell-extension-notification-configurator-tiagosantosvdl_<version>_all.deb`
+- **Other distributions:** run
+  `gnome-extensions install gnome-shell-extension-notification-configurator-tiagosantosvdl_<version>.zip`
 
-### GNOME Extenssions Website
+This version uses the settings of the original Notification Configurator, so disable the original first. Log out and back in, then run:
 
-<a href="https://extensions.gnome.org/extension/8249/notification-configurator/">
-  <!-- Button SVG by Just Perfection developer -->
-  <img src="./assets/download-from-ego.svg" height="80">
-</a>
+```sh
+gnome-extensions disable notification-configurator@exposedcat
+gnome-extensions enable notification-configurator@tiagosantosvdl.github.io
+```
 
-### Manual Installation
+## Use
 
-If latest version of the extension is not yet available on the GNOME Extensions
-website, you can install it manually:
+```sh
+gnome-extensions prefs notification-configurator@tiagosantosvdl.github.io
+```
 
-1. Clone this repository:
-   ```bash
-   git clone https://github.com/ExposedCat/gnome-notification-configurator.git
-   cd gnome-notification-configurator
-   ```
+The settings apply to all notifications. Patterns change them for the notifications whose application, title or text
+matches a regular expression; upper and lower case are the same. You can export and import the settings and send a test
+notification.
 
-2. Install the extension:
-   ```bash
-   npm run install:local
-   ```
+- "Disable Stacking" has no effect on applications that use GNOME's own (GTK) notification service.
+- The settings do not apply while the screen is locked, because GNOME Shell stops the extension there.
 
-   This will build the extension and install it to your local GNOME Shell
-   extensions directory (`~/.local/share/gnome-shell/extensions/`).
+Messages are in the journal:
 
-3. Restart GNOME Shell:
-   - Log out and log back in
+```sh
+journalctl --user --boot --grep '[Nn]otification'
+```
 
-4. Enable the extension:
-   ```bash
-   gnome-extensions enable notification-configurator@exposedcat
-   ```
+## Build from source
 
-   Or use Extensions Manager app to enable "Notification Configurator".
+On Debian and Ubuntu:
 
-## Development
+```sh
+sudo apt install git gettext libglib2.0-bin make python3 dpkg-dev nodejs npm
+git clone https://github.com/tiagosantosvdl/gnome-shell-extension-notification-configurator.git
+cd gnome-shell-extension-notification-configurator
+npm ci --ignore-scripts
+make release
+```
 
-### Development Workflow
+The packages are written to `dist/`. `make install` installs the extension for your user only.
 
-1. **Setup development environment:**
-   ```bash
-   npm install
-   ```
+## Credits and license
 
-2. **Start development session:**
-   ```bash
-   npm start
-   # Or in a container
-   npm run start:container
-   ```
-   This will:
-   - Compile TypeScript sources
-   - Install to extensions directory
-   - Launch nested GNOME Shell session for testing
+Notification Configurator, its translations and its artwork are by
+[ExposedCat and contributors](https://github.com/ExposedCat/gnome-notification-configurator).
 
-3. **Debug the extension:**
-   - Check terminal output for logs in the nested shell session
-   - Access Looking Glass debugger with `Alt+F2` → `lg` for interactive
-     debugging
-
-## Translations
-
-To add translations for the extension:
-
-1. **Create a new translation file:**
-   ```bash
-   cp po/main.pot po/langcode.po
-   ```
-   Replace `langcode` with your language code (e.g., `po/uk.po` for Ukrainian).
-
-2. **Edit the translation file:** Use
-   [Gtranslator](https://flathub.org/apps/details/org.gnome.Gtranslator) or
-   [POEdit](https://flathub.org/apps/details/net.poedit.Poedit) to edit the
-   created file and make translations.
-
-3. **Update translations when needed:** In case new labels were added or
-   original labels changed, run:
-   ```bash
-   npm run translate
-   ```
-   Then update your translations if needed.
-
-## License
-
-This project is licensed under the GNU General Public License v3.0 or later
-(GPL-3.0-or-later).
-
-## Contributing
-
-Contributions are welcome! Please feel free to submit pull requests or open
-issues on the
-[GitHub repository](https://github.com/ExposedCat/gnome-shell-notification-cleaner).
+Licensed under [GPL-3.0-or-later](LICENSE). [NOTICE](NOTICE) lists the authors, the changes and the licenses of the parts.

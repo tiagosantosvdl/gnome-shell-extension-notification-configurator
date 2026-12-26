@@ -1,0 +1,11 @@
+Notification Configurator, modified version
+
+This is a modified version of Notification Configurator,
+https://github.com/ExposedCat/gnome-notification-configurator,
+by Artem Prokop (ExposedCat) and contributors.
+
+Modified by Tiago Santos since 2026-10-12, starting from upstream commit
+c90baf2 of 2026-10-10.
+
+Licensed under the GNU General Public License, version 3 or (at your option) any
+later version; see LICENSE. The JavaScript files are compiled from TypeScript.

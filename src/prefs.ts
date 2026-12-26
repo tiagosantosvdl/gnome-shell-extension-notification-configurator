@@ -55,33 +55,33 @@ const VERTICAL_POSITION_VALUES: VerticalPosition[] = [
   "bottom",
 ];
 
-const THEME_FIELDS: ThemeField[] = [
+const themeFields = (): ThemeField[] => [
   {
-    label: "Background",
+    label: _("Background"),
     colorKey: "backgroundColor",
     fontKey: null,
     hideWhenAppTitleRowHidden: false,
   },
   {
-    label: "Title",
+    label: _("Title"),
     colorKey: "titleColor",
     fontKey: "titleFontSize",
     hideWhenAppTitleRowHidden: false,
   },
   {
-    label: "Body Text",
+    label: _("Body Text"),
     colorKey: "bodyColor",
     fontKey: "bodyFontSize",
     hideWhenAppTitleRowHidden: false,
   },
   {
-    label: "App Name",
+    label: _("App Name"),
     colorKey: "appNameColor",
     fontKey: "appNameFontSize",
     hideWhenAppTitleRowHidden: true,
   },
   {
-    label: "Time",
+    label: _("Time"),
     colorKey: "timeColor",
     fontKey: "timeFontSize",
     hideWhenAppTitleRowHidden: true,
@@ -92,7 +92,7 @@ export default class NotificationConfiguratorPreferences extends ExtensionPrefer
   private settings!: Gio.Settings;
   private globalConfig!: GlobalConfiguration;
   private patterns!: PatternConfiguration[];
-  private patternsList!: Gtk.ListBox;
+  private patternsList: Gtk.ListBox | null = null;
 
   fillPreferencesWindow(window: Adw.PreferencesWindow) {
     this.settings = this.getSettings();
@@ -132,13 +132,10 @@ export default class NotificationConfiguratorPreferences extends ExtensionPrefer
     window.add(syncPage);
 
     window.connect("close-request", () => {
-      // biome-ignore lint/style/noNonNullAssertion: cleanup
       this.settings = null!;
-      // biome-ignore lint/style/noNonNullAssertion: cleanup
       this.globalConfig = null!;
       this.patterns = [];
-      // biome-ignore lint/style/noNonNullAssertion: cleanup
-      this.patternsList = null!;
+      this.patternsList = null;
     });
   }
 
@@ -222,6 +219,7 @@ export default class NotificationConfiguratorPreferences extends ExtensionPrefer
   }
 
   private rebuildPatternsList(window: Adw.PreferencesWindow) {
+    if (!this.patternsList) return; // the window is closing
     let child = this.patternsList.get_first_child();
     while (child) {
       const next = child.get_next_sibling();
@@ -230,11 +228,10 @@ export default class NotificationConfiguratorPreferences extends ExtensionPrefer
     }
 
     for (const [index, pattern] of this.patterns.entries()) {
-      const row = new Adw.ActionRow({
-        title: pattern.shortName || _("Unnamed Pattern"),
-        subtitle: this.buildPatternSubtitle(pattern),
-        activatable: true,
-      });
+      // Texts from the user, set after the row has turned markup off
+      const row = new Adw.ActionRow({ use_markup: false, activatable: true });
+      row.set_title(pattern.shortName || _("Unnamed Pattern"));
+      row.set_subtitle(this.buildPatternSubtitle(pattern));
       row.add_suffix(new Gtk.Image({ icon_name: "go-next-symbolic" }));
       row.connect("activated", () => {
         this.openPatternDetail(window, index);
@@ -244,16 +241,14 @@ export default class NotificationConfiguratorPreferences extends ExtensionPrefer
   }
 
   private buildPatternSubtitle(pattern: PatternConfiguration): string {
-    const parts: string[] = [];
-    if (pattern.matcher.appName.trim()) {
-      parts.push(`App: ${pattern.matcher.appName}`);
-    }
-    if (pattern.matcher.title.trim()) {
-      parts.push(`Title: ${pattern.matcher.title}`);
-    }
-    if (pattern.matcher.body.trim()) {
-      parts.push(`Body: ${pattern.matcher.body}`);
-    }
+    const { appName, title, body } = pattern.matcher;
+    const parts = [
+      [_("App Name"), appName],
+      [_("Title"), title],
+      [_("Body"), body],
+    ]
+      .filter(([, matcher]) => matcher.trim())
+      .map(([label, matcher]) => `${label}: ${matcher}`);
     return parts.length > 0 ? parts.join(" · ") : _("No matchers configured");
   }
 
@@ -289,7 +284,7 @@ export default class NotificationConfiguratorPreferences extends ExtensionPrefer
 
     const matcherGroup = new Adw.PreferencesGroup({
       title: _("Matchers"),
-      description: _("RegExp patterns to match notifications"),
+      description: _("RegExp patterns to match notifications. A pattern without any matches nothing."),
     });
     detailPage.add(matcherGroup);
 
@@ -412,7 +407,7 @@ export default class NotificationConfiguratorPreferences extends ExtensionPrefer
 
     const disableGroupingRow = new Adw.SwitchRow({
       title: _("Disable Stacking"),
-      subtitle: _("Create a separate entry for each matching notification"),
+      subtitle: _("Create a separate entry for each matching notification. Apps that use the GTK notification service stay stacked."),
     });
     disableGroupingRow.set_active(config.notificationCenter.disableGrouping);
     disableGroupingRow.connect("notify::active", () => {
@@ -559,7 +554,7 @@ export default class NotificationConfiguratorPreferences extends ExtensionPrefer
 
     const ignoreIdleRow = new Adw.SwitchRow({
       title: _("Ignore Idle State"),
-      subtitle: _("Keep showing notifications even when user is idle"),
+      subtitle: _("Dismiss notifications on time even when user is idle"),
     });
     ignoreIdleRow.set_active(config.timeout.ignoreIdle);
     ignoreIdleRow.connect("notify::active", () => {
@@ -949,9 +944,9 @@ export default class NotificationConfiguratorPreferences extends ExtensionPrefer
   ): ThemeEditorRow[] {
     const rows: ThemeEditorRow[] = [];
 
-    for (const field of THEME_FIELDS) {
+    for (const field of themeFields()) {
       const row = new Adw.ActionRow({
-        title: _(field.label),
+        title: field.label,
       });
 
       const colorValue = theme[field.colorKey];
@@ -1099,6 +1094,7 @@ export default class NotificationConfiguratorPreferences extends ExtensionPrefer
           "notify-send",
           `--app-name=${appName}`,
           "--icon=dialog-information",
+          "--",
           title,
           body,
         ],

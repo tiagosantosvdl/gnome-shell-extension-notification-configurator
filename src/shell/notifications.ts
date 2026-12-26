@@ -1,135 +1,135 @@
 import Clutter from "gi://Clutter";
-import GLib from "gi://GLib";
+import type St from "gi://St";
 import { InjectionManager } from "resource:///org/gnome/shell/extensions/extension.js";
 import * as Main from "resource:///org/gnome/shell/ui/main.js";
 import * as MessageTray from "resource:///org/gnome/shell/ui/messageTray.js";
-
-import { FullscreenAdapter } from "../managers/message-tray/fullscreen.js";
-import { IdleAdapter } from "../managers/message-tray/idle.js";
 import { MessageTrayManager } from "../managers/message-tray/manager.js";
-import { TimeoutAdapter } from "../managers/message-tray/timeout.js";
-import { GroupingAdapter } from "../managers/notification-daemon/grouping.js";
 import { NotificationDaemonManager } from "../managers/notification-daemon/manager.js";
-
-import { UrgencyAdapter } from "../managers/source/urgency.js";
-
+import { textOf } from "../managers/notification-text.js";
 import { SourceManager } from "../managers/source/manager.js";
-import { ProcessingAdapter } from "../managers/source/processing.js";
-
 import { ActivateAdapter } from "../managers/window-attention/activate.js";
 import { WindowAttentionManager } from "../managers/window-attention/manager.js";
-
-import type {
-  Position,
-  SettingsManager,
-  VerticalPosition,
-} from "../utils/settings.js";
-import {
-  getBannerBin,
-  getMessageTrayContainer,
-  hideBannerAppTitleRow,
-  resolveNotificationWidgets,
-} from "./notification-widgets.js";
+import type { Position, SettingsManager, VerticalPosition } from "../utils/settings.js";
+import { getBannerBin, styleBanner } from "./notification-widgets.js";
 
 const ANIMATION_TIME = 200;
 
+const HORIZONTAL_ALIGNMENTS: Record<Position, Clutter.ActorAlign> = {
+  fill: Clutter.ActorAlign.FILL,
+  left: Clutter.ActorAlign.START,
+  right: Clutter.ActorAlign.END,
+  center: Clutter.ActorAlign.CENTER,
+};
+
+const VERTICAL_ALIGNMENTS: Record<VerticalPosition, Clutter.ActorAlign> = {
+  fill: Clutter.ActorAlign.FILL,
+  top: Clutter.ActorAlign.START,
+  bottom: Clutter.ActorAlign.END,
+  center: Clutter.ActorAlign.CENTER,
+};
+
 export class NotificationsManager {
+  private injectionManager = new InjectionManager();
   private messageTrayManager: MessageTrayManager;
   private notificationDaemonManager: NotificationDaemonManager;
   private sourceManager: SourceManager;
-  private windowAttentionManager: WindowAttentionManager;
+  private windowAttentionManager = new WindowAttentionManager();
+  private bannerSignalId = 0;
+  /** Where the Shell puts banners */
+  private shellAlignment = Clutter.ActorAlign.CENTER;
 
-  private fullscreenAdapter: FullscreenAdapter;
-  private groupingAdapter: GroupingAdapter;
-  private idleAdapter: IdleAdapter;
-  private timeoutAdapter: TimeoutAdapter;
-  private urgencyAdapter: UrgencyAdapter;
-  private processingAdapter: ProcessingAdapter;
-  private activateAdapter: ActivateAdapter;
-
-  constructor(settingsManager: SettingsManager) {
+  constructor(private settingsManager: SettingsManager) {
     this.messageTrayManager = new MessageTrayManager(settingsManager);
-    this.notificationDaemonManager = new NotificationDaemonManager();
+    this.notificationDaemonManager = new NotificationDaemonManager(settingsManager);
     this.sourceManager = new SourceManager(settingsManager);
-    this.windowAttentionManager = new WindowAttentionManager();
-
-    this.fullscreenAdapter = new FullscreenAdapter(settingsManager);
-    this.groupingAdapter = new GroupingAdapter(settingsManager);
-    this.idleAdapter = new IdleAdapter(settingsManager);
-    this.timeoutAdapter = new TimeoutAdapter(settingsManager);
-    this.urgencyAdapter = new UrgencyAdapter(settingsManager);
-    this.processingAdapter = new ProcessingAdapter(settingsManager);
-    this.activateAdapter = new ActivateAdapter(settingsManager);
-
-    this.fullscreenAdapter.register(this.messageTrayManager);
-    this.groupingAdapter.register(this.notificationDaemonManager);
-    this.idleAdapter.register(this.messageTrayManager);
-    this.timeoutAdapter.register(this.messageTrayManager);
-    this.urgencyAdapter.register(this.sourceManager);
-    this.processingAdapter.register(this.sourceManager);
-    this.activateAdapter.register(this.windowAttentionManager);
-
-    this.setupPositioning(settingsManager);
-
-    this.enable();
+    new ActivateAdapter(settingsManager).register(this.windowAttentionManager);
   }
 
-  private positionSignalId?: number;
-  private injectionManager = new InjectionManager();
+  enable() {
+    this.shellAlignment = Main.messageTray.bannerAlignment;
+    this.placeBanners();
+    this.settingsManager.onChanged(() => this.placeBanners());
+    this.patchAnimations();
+    this.bannerSignalId = getBannerBin().connect("child-added", (_bin, banner) => this.prepareBanner(banner as St.Widget));
 
-  private static readonly HORIZONTAL_ALIGNMENT_MAP: Record<
-    Position,
-    Clutter.ActorAlign
-  > = {
-    fill: Clutter.ActorAlign.FILL,
-    left: Clutter.ActorAlign.START,
-    right: Clutter.ActorAlign.END,
-    center: Clutter.ActorAlign.CENTER,
-  };
+    this.messageTrayManager.enable();
+    this.notificationDaemonManager.enable();
+    this.sourceManager.enable();
+    this.windowAttentionManager.enable();
+  }
 
-  private static readonly VERTICAL_ALIGNMENT_MAP: Record<
-    VerticalPosition,
-    Clutter.ActorAlign
-  > = {
-    fill: Clutter.ActorAlign.FILL,
-    top: Clutter.ActorAlign.START,
-    bottom: Clutter.ActorAlign.END,
-    center: Clutter.ActorAlign.CENTER,
-  };
+  disable() {
+    this.windowAttentionManager.dispose();
+    this.sourceManager.disable();
+    this.notificationDaemonManager.disable();
+    this.messageTrayManager.disable();
 
-  private isVerticalAlignTop() {
-    return (
-      getBannerBin()?.get_y_align() === Clutter.ActorAlign.START ||
-      getBannerBin()?.get_y_align() === Clutter.ActorAlign.FILL
+    if (this.bannerSignalId) getBannerBin().disconnect(this.bannerSignalId);
+    this.bannerSignalId = 0;
+    this.injectionManager.clear();
+    this.alignBanners(this.shellAlignment, Clutter.ActorAlign.START);
+  }
+
+  private alignBanners(horizontal: Clutter.ActorAlign, vertical: Clutter.ActorAlign) {
+    Main.messageTray.bannerAlignment = horizontal;
+    getBannerBin().set_y_align(vertical);
+  }
+
+  private placeBanners(
+    horizontal = this.settingsManager.display?.notificationPosition,
+    vertical = this.settingsManager.display?.verticalPosition,
+  ) {
+    this.alignBanners(
+      horizontal ? HORIZONTAL_ALIGNMENTS[horizontal] : this.shellAlignment,
+      vertical ? VERTICAL_ALIGNMENTS[vertical] : Clutter.ActorAlign.START,
     );
   }
 
-  private patchAnimations() {
-    const proto = MessageTray.MessageTray
-      .prototype as unknown as MessageTray.MessageTrayProto;
+  private prepareBanner(banner: St.Widget) {
+    const { _notification: notification } = Main.messageTray as unknown as MessageTray.MessageTrayProto;
+    const configuration = notification && this.settingsManager.configurationFor(textOf(notification));
+    if (!configuration) {
+      this.placeBanners();
+      return;
+    }
+    this.placeBanners(configuration.position, configuration.verticalPosition);
+    styleBanner(banner, configuration);
+  }
 
-    const self = this;
+  /** The Shell slides banners in and out at the top edge: anywhere else they only fade and grow. */
+  private patchAnimations() {
+    const prototype = MessageTray.MessageTray.prototype as unknown as MessageTray.MessageTrayProto;
+    const isAtTop = () => {
+      const alignment = getBannerBin().get_y_align();
+      return alignment === Clutter.ActorAlign.START || alignment === Clutter.ActorAlign.FILL;
+    };
 
     this.injectionManager.overrideMethod(
-      proto,
+      prototype,
       "_showNotification",
       (original) =>
         function (this: MessageTray.MessageTrayProto) {
           original.call(this);
-          if (!self.isVerticalAlignTop()) {
-            this._bannerBin.y = 0;
-          }
+          if (!isAtTop()) this._bannerBin.y = 0;
         },
     );
 
     this.injectionManager.overrideMethod(
-      proto,
+      prototype,
       "_updateShowingNotification",
       (original) =>
         function (this: MessageTray.MessageTrayProto) {
-          if (self.isVerticalAlignTop()) {
+          const notification = this._notification;
+          if (isAtTop() || !notification) {
             original.call(this);
             return;
+          }
+
+          // As in GNOME Shell js/ui/messageTray.js, except for the animation.
+          notification.acknowledged = true;
+          notification.playSound();
+          if (notification.urgency === MessageTray.Urgency.CRITICAL || notification.source?.policy.forceExpanded) {
+            this._expandBanner(true);
           }
 
           this._notificationState = MessageTray.State.SHOWING;
@@ -153,11 +153,11 @@ export class NotificationsManager {
     );
 
     this.injectionManager.overrideMethod(
-      proto,
+      prototype,
       "_hideNotification",
       (original) =>
         function (this: MessageTray.MessageTrayProto, animate) {
-          if (self.isVerticalAlignTop()) {
+          if (isAtTop()) {
             original.call(this, animate);
             return;
           }
@@ -167,15 +167,16 @@ export class NotificationsManager {
           this._resetNotificationLeftTimeout();
           this._bannerBin.remove_all_transitions();
 
-          const duration = animate ? ANIMATION_TIME : 0;
           this._notificationState = MessageTray.State.HIDING;
           this._bannerBin.ease({
             opacity: 0,
             scale_x: 0.9,
             scale_y: 0.9,
-            duration,
+            duration: animate ? ANIMATION_TIME : 0,
             mode: Clutter.AnimationMode.EASE_OUT_QUAD,
             onStopped: () => {
+              this._bannerBin.scale_x = 1;
+              this._bannerBin.scale_y = 1;
               this._notificationState = MessageTray.State.HIDDEN;
               this._hideNotificationCompleted();
               this._updateState();
@@ -183,121 +184,5 @@ export class NotificationsManager {
           });
         },
     );
-  }
-
-  private setupPositioning(settingsManager: SettingsManager) {
-    const bannerBin = getBannerBin();
-
-    Main.messageTray.bannerAlignment =
-      NotificationsManager.HORIZONTAL_ALIGNMENT_MAP[
-        settingsManager.notificationPosition
-      ];
-    bannerBin?.set_y_align(
-      NotificationsManager.VERTICAL_ALIGNMENT_MAP[
-        settingsManager.verticalPosition
-      ],
-    );
-
-    settingsManager.events.on("notificationPositionChanged", (position) => {
-      Main.messageTray.bannerAlignment =
-        NotificationsManager.HORIZONTAL_ALIGNMENT_MAP[position];
-    });
-
-    settingsManager.events.on("verticalPositionChanged", (verticalPosition) => {
-      bannerBin?.set_y_align(
-        NotificationsManager.VERTICAL_ALIGNMENT_MAP[verticalPosition],
-      );
-    });
-
-    this.patchAnimations();
-
-    const messageTrayContainer = getMessageTrayContainer();
-    this.positionSignalId = messageTrayContainer?.connect("child-added", () => {
-      const widgets = resolveNotificationWidgets(messageTrayContainer);
-      if (!widgets) return;
-
-      const { sourceName, titleText, bodyText } = widgets;
-
-      const position = settingsManager.getPositionFor(
-        sourceName,
-        titleText,
-        bodyText,
-      );
-      Main.messageTray.bannerAlignment =
-        NotificationsManager.HORIZONTAL_ALIGNMENT_MAP[position];
-
-      const verticalPosition = settingsManager.getVerticalPositionFor(
-        sourceName,
-        titleText,
-        bodyText,
-      );
-      bannerBin?.set_y_align(
-        NotificationsManager.VERTICAL_ALIGNMENT_MAP[verticalPosition],
-      );
-
-      const shouldHideAppTitleRow = settingsManager.shouldHideAppTitleRowFor(
-        sourceName,
-        titleText,
-        bodyText,
-      );
-
-      const margins = settingsManager.getMarginsFor(
-        sourceName,
-        titleText,
-        bodyText,
-      );
-      if (margins) {
-        widgets.container.set_style(
-          `margin-top: ${margins.top}px; margin-bottom: ${margins.bottom}px; margin-left: ${margins.left}px; margin-right: ${margins.right}px;`,
-        );
-      }
-
-      if (shouldHideAppTitleRow) {
-        GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
-          hideBannerAppTitleRow();
-          return GLib.SOURCE_REMOVE;
-        });
-      }
-    });
-  }
-
-  private enable() {
-    this.messageTrayManager.enable();
-    this.notificationDaemonManager.enable();
-    this.sourceManager.enable();
-    this.windowAttentionManager.enable();
-  }
-
-  private disable() {
-    this.windowAttentionManager.disable();
-    this.sourceManager.disable();
-    this.notificationDaemonManager.disable();
-    this.messageTrayManager.disable();
-  }
-
-  dispose() {
-    this.disable();
-    this.injectionManager.clear();
-
-    if (typeof this.positionSignalId === "number") {
-      getMessageTrayContainer()?.disconnect(this.positionSignalId);
-      this.positionSignalId = undefined;
-    }
-
-    this.fullscreenAdapter.dispose();
-    this.groupingAdapter.dispose();
-    this.idleAdapter.dispose();
-    this.timeoutAdapter.dispose();
-    this.urgencyAdapter.dispose();
-    this.processingAdapter.dispose();
-    this.activateAdapter.dispose();
-
-    this.messageTrayManager.dispose();
-    this.notificationDaemonManager.dispose();
-    this.sourceManager.dispose();
-    this.windowAttentionManager.dispose();
-
-    Main.messageTray.bannerAlignment = Clutter.ActorAlign.CENTER;
-    getBannerBin()?.set_y_align(Clutter.ActorAlign.START);
   }
 }

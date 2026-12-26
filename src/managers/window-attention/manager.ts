@@ -82,8 +82,7 @@ export class WindowAttentionManager {
   }
 
   private reconnectSignals() {
-    const attentionHandler =
-      Main.windowAttentionHandler as unknown as WindowAttentionHandlerProto;
+    const attentionHandler = Main.windowAttentionHandler;
     const display = global.display as DisplaySignalApi;
     const callback = (currentDisplay: Meta.Display, window: Meta.Window) =>
       attentionHandler._onWindowDemandsAttention(currentDisplay, window);

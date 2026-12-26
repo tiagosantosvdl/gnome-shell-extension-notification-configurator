@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Notification Configurator 3\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-04-13 23:58+0200\n"
+"POT-Creation-Date: 2026-12-23 12:27+0100\n"
 "PO-Revision-Date: 2025-08-30 13:14+0300\n"
 "Last-Translator: Lyubomir Vasilev <lyubomirv@gmx.com>\n"
 "Language-Team: \n"
@@ -16,377 +16,587 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "X-Generator: Poedit 3.6\n"
 
-#: dist/prefs.js:58
-msgid "Global"
-msgstr "Глобални"
+#: _build/prefs.js:20
+msgid "Background"
+msgstr "Фон"
 
-#: dist/prefs.js:64
-msgid "Patterns"
-msgstr "Патърни"
-
-#: dist/prefs.js:93 dist/prefs.js:183
-msgid "Enabled"
-msgstr "Включено"
-
-#: dist/prefs.js:94
-msgid "Master switch for all notification configuration"
-msgstr "Главен превключвател за цялата конфигурация на известията"
-
-#: dist/prefs.js:107
-msgid "Notification Patterns"
-msgstr "Патърни за известия"
-
-#: dist/prefs.js:108
-msgid "Per-pattern overrides that apply to matching notifications"
-msgstr "Настройки за патърн, приложими към съвпадащи известия"
-
-#: dist/prefs.js:120
-msgid "New Pattern"
-msgstr "Нов патърн"
-
-#: dist/prefs.js:142
-msgid "Unnamed Pattern"
-msgstr "Неименуван патърн"
-
-#: dist/prefs.js:164
-msgid "No matchers configured"
-msgstr "Няма конфигурирани съвпадения"
-
-#: dist/prefs.js:170
-msgid "Pattern Identity"
-msgstr "Идентификация на патърн"
-
-#: dist/prefs.js:174
-msgid "Short Name"
-msgstr "Кратко име"
-
-#: dist/prefs.js:184
-msgid "Enable this pattern override"
-msgstr "Включване на тази настройка за патърн"
-
-#: dist/prefs.js:193
-msgid "Matchers"
-msgstr "Съвпадения"
-
-#: dist/prefs.js:194
-msgid "RegExp patterns to match notifications"
-msgstr "Регулярни изрази за съвпадение с известия"
-
-#: dist/prefs.js:197 dist/prefs.js:762
-msgid "App Name"
-msgstr "Име на приложението"
-
-#: dist/prefs.js:202 dist/prefs.js:767
+#: _build/prefs.js:26 _build/prefs.js:174 _build/prefs.js:217
+#: _build/prefs.js:782 _build/preferences/labels.js:7
+#: _build/preferences/sync.js:197
 msgid "Title"
 msgstr "Заглавие"
 
-#: dist/prefs.js:207 dist/prefs.js:772
+#: _build/prefs.js:32
+msgid "Body Text"
+msgstr "Текст"
+
+#: _build/prefs.js:38 _build/prefs.js:173 _build/prefs.js:212
+#: _build/prefs.js:777 _build/preferences/labels.js:6
+#: _build/preferences/sync.js:196
+msgid "App Name"
+msgstr "Име на приложението"
+
+#: _build/prefs.js:44
+msgid "Time"
+msgstr "Време"
+
+#: _build/prefs.js:60 _build/prefs.js:75 _build/preferences/sync.js:153
+msgid "Global"
+msgstr "Глобални"
+
+#: _build/prefs.js:66
+msgid "Patterns"
+msgstr "Патърни"
+
+#: _build/prefs.js:109 _build/prefs.js:198 _build/preferences/labels.js:4
+msgid "Enabled"
+msgstr "Включено"
+
+#: _build/prefs.js:110
+msgid "Master switch for all notification configuration"
+msgstr "Главен превключвател за цялата конфигурация на известията"
+
+#: _build/prefs.js:123
+msgid "Notification Patterns"
+msgstr "Патърни за известия"
+
+#: _build/prefs.js:124
+msgid "Per-pattern overrides that apply to matching notifications"
+msgstr "Настройки за патърн, приложими към съвпадащи известия"
+
+#: _build/prefs.js:136
+msgid "New Pattern"
+msgstr "Нов патърн"
+
+#: _build/prefs.js:161 _build/preferences/sync.js:163
+msgid "Unnamed Pattern"
+msgstr "Неименуван патърн"
+
+#: _build/prefs.js:175 _build/prefs.js:222 _build/prefs.js:787
+#: _build/preferences/labels.js:8 _build/preferences/sync.js:198
 msgid "Body"
 msgstr "Съдържание"
 
-#: dist/prefs.js:213
+#: _build/prefs.js:179
+msgid "No matchers configured"
+msgstr "Няма конфигурирани съвпадения"
+
+#: _build/prefs.js:185
+msgid "Pattern Identity"
+msgstr "Идентификация на патърн"
+
+#: _build/prefs.js:189 _build/preferences/labels.js:5
+msgid "Short Name"
+msgstr "Кратко име"
+
+#: _build/prefs.js:199
+msgid "Enable this pattern override"
+msgstr "Включване на тази настройка за патърн"
+
+#: _build/prefs.js:208
+msgid "Matchers"
+msgstr "Съвпадения"
+
+#: _build/prefs.js:209
+msgid ""
+"RegExp patterns to match notifications. A pattern without any matches "
+"nothing."
+msgstr ""
+"Регулярни изрази за съвпадение с известия. Патърн без изрази не съвпада с "
+"нищо."
+
+#: _build/prefs.js:228
 msgid "Filtering"
 msgstr "Филтриране"
 
-#: dist/prefs.js:214
+#: _build/prefs.js:229
 msgid "Block or hide matching notifications"
 msgstr "Блокиране или скриване на съвпадащи известия"
 
-#: dist/prefs.js:218
+#: _build/prefs.js:233 _build/preferences/labels.js:18
+#: _build/preferences/sync.js:199
 msgid "Filter Action"
 msgstr "Действие при филтриране"
 
-#: dist/prefs.js:219
+#: _build/prefs.js:234
 msgid "What to do with matching notifications"
 msgstr "Какво да се прави със съвпадащите известия"
 
-#: dist/prefs.js:222 dist/prefs.js:341
+#: _build/prefs.js:237 _build/prefs.js:356 _build/preferences/sync.js:144
 msgid "Hide notification"
 msgstr "Скриване на известието"
 
-#: dist/prefs.js:223 dist/prefs.js:340
+#: _build/prefs.js:238 _build/prefs.js:355 _build/preferences/sync.js:144
 msgid "Close notification"
 msgstr "Затваряне на известието"
 
-#: dist/prefs.js:233
+#: _build/prefs.js:248 _build/preferences/labels.js:17
 msgid "Enable Filtering"
 msgstr "Включване на филтрирането"
 
-#: dist/prefs.js:234
+#: _build/prefs.js:249
 msgid "Apply filter action to matching notifications"
 msgstr "Прилагане на действие за филтриране на съвпадащи известия"
 
-#: dist/prefs.js:249
+#: _build/prefs.js:264
 msgid "Delete Pattern"
 msgstr "Изтриване на патърн"
 
-#: dist/prefs.js:264
+#: _build/prefs.js:279
 msgid "Pattern"
 msgstr "Патърн"
 
-#: dist/prefs.js:274
+#: _build/prefs.js:289
 msgid "Notification Center"
 msgstr "Център за известия"
 
-#: dist/prefs.js:275
+#: _build/prefs.js:290
 msgid "Control how matching notifications stack together"
 msgstr "Настройки за групирането на съвпадащите известия"
 
-#: dist/prefs.js:279
+#: _build/prefs.js:294 _build/preferences/labels.js:19
 msgid "Disable Stacking"
 msgstr "Изключване на групирането"
 
-#: dist/prefs.js:280
-msgid "Create a separate entry for each matching notification"
-msgstr "Създаване на отделен запис за всяко съвпадащо известие"
+#: _build/prefs.js:295
+msgid ""
+"Create a separate entry for each matching notification. Apps that use the "
+"GTK notification service stay stacked."
+msgstr ""
+"Създаване на отделен запис за всяко съвпадащо известие. Приложенията, които "
+"използват услугата за известия на GTK, остават групирани."
 
-#: dist/prefs.js:289
+#: _build/prefs.js:304 _build/preferences/labels.js:20
 msgid "Maximum Per Source"
 msgstr "Максимум за източник"
 
-#: dist/prefs.js:290
+#: _build/prefs.js:305
 msgid "Number of notifications kept for one application"
 msgstr "Брой известия, запазвани за едно приложение"
 
-#: dist/prefs.js:316
+#: _build/prefs.js:331
 msgid "Rate Limiting"
 msgstr "Ограничаване на честотата"
 
-#: dist/prefs.js:317
+#: _build/prefs.js:332
 msgid "Control notification frequency per application"
 msgstr "Настройки за честотата на известията от едно и също приложение"
 
-#: dist/prefs.js:321
+#: _build/prefs.js:336 _build/preferences/labels.js:22
 msgid "Notification Threshold"
 msgstr "Продължителност на блокирането"
 
-#: dist/prefs.js:322
+#: _build/prefs.js:337
 msgid "Time in milliseconds before allowing duplicate notifications"
 msgstr ""
 "Брой милисекунди, през които едно и също известие няма да се показва повторно"
 
-#: dist/prefs.js:336
+#: _build/prefs.js:351
 msgid "Action"
 msgstr "Действие"
 
-#: dist/prefs.js:337
+#: _build/prefs.js:352
 msgid "What to do with rate-limited notifications"
 msgstr "Какво да се прави с известията при ограничение на честотата"
 
-#: dist/prefs.js:350
+#: _build/prefs.js:365 _build/preferences/labels.js:21
 msgid "Enable Rate Limiting"
 msgstr "Включване на ограничението"
 
-#: dist/prefs.js:351
+#: _build/prefs.js:366
 msgid "Prevent duplicate notifications within threshold time"
 msgstr "Еднаквите известия ще бъдат блокирани за определеното време"
 
-#: dist/prefs.js:373
+#: _build/prefs.js:388
 msgid "Notification Timeout"
 msgstr "Продължителност на видимостта на известията"
 
-#: dist/prefs.js:374
+#: _build/prefs.js:389
 msgid "Control how long notifications stay visible"
 msgstr "Настройки за това колко дълго да остават видими известията"
 
-#: dist/prefs.js:378
+#: _build/prefs.js:393 _build/preferences/labels.js:25
 msgid "Timeout Duration"
 msgstr "Продължителност на тайм-аута"
 
-#: dist/prefs.js:379
+#: _build/prefs.js:394
 msgid "Time in milliseconds before auto-dismiss (0 = never dismiss)"
 msgstr ""
 "Брой милисекунди, преди известието да бъде скрито (0 = без автоматично "
 "скриване)"
 
-#: dist/prefs.js:393
+#: _build/prefs.js:408 _build/preferences/labels.js:26
 msgid "Ignore Idle State"
 msgstr "Пренебрегване на състоянието на бездействие"
 
-#: dist/prefs.js:394
-msgid "Keep showing notifications even when user is idle"
-msgstr "Показване на известия, дори когато потребителят не прави нищо"
+#: _build/prefs.js:409
+msgid "Dismiss notifications on time even when user is idle"
+msgstr "Скриване на известията навреме, дори когато потребителят бездейства"
 
-#: dist/prefs.js:402
+#: _build/prefs.js:417 _build/preferences/labels.js:24
 msgid "Enable Timeout Override"
 msgstr "Включване на промяна на тайм-аута"
 
-#: dist/prefs.js:403
+#: _build/prefs.js:418
 msgid "Override default notification timeout"
 msgstr "Промяна на стандартния тайм-аут на известията"
 
-#: dist/prefs.js:425
+#: _build/prefs.js:440
 msgid "Urgency"
 msgstr "Спешност"
 
-#: dist/prefs.js:429
+#: _build/prefs.js:444 _build/preferences/labels.js:27
 msgid "Force Normal Urgency"
 msgstr "Принудителен нормален приоритет"
 
-#: dist/prefs.js:430
+#: _build/prefs.js:445
 msgid "Make all notifications use normal urgency level"
 msgstr "Всички известия ще се третират като обикновени"
 
-#: dist/prefs.js:446
+#: _build/prefs.js:461
 msgid "Window Attention"
 msgstr "Внимание от прозорец"
 
-#: dist/prefs.js:447
+#: _build/prefs.js:462
 msgid "Control what happens when a window demands attention"
 msgstr "Управлява какво се случва, когато прозорец изисква внимание"
 
-#: dist/prefs.js:451
+#: _build/prefs.js:466 _build/preferences/labels.js:47
 msgid "Activate Window Instead of Notifying"
 msgstr "Активиране на прозореца вместо известяване"
 
-#: dist/prefs.js:452
+#: _build/prefs.js:467
 msgid "Switch directly to the window instead of showing a notification"
 msgstr "Превключване директно към прозореца вместо показване на известие"
 
-#: dist/prefs.js:468
+#: _build/prefs.js:483
 msgid "Display"
 msgstr "Дисплей"
 
-#: dist/prefs.js:473
+#: _build/prefs.js:488 _build/preferences/labels.js:28
 msgid "Enable Notifications in Fullscreen"
 msgstr "Включване на известия в пълноекранен режим"
 
-#: dist/prefs.js:474
+#: _build/prefs.js:489
 msgid "Show notifications even when applications are in fullscreen"
 msgstr ""
 "Показване на известия, дори когато има приложение работещо на цял екран"
 
-#: dist/prefs.js:484
+#: _build/prefs.js:499 _build/preferences/labels.js:29
 msgid "Horizontal Alignment"
 msgstr "Хоризонтално подравняване"
 
-#: dist/prefs.js:485
+#: _build/prefs.js:500
 msgid "Horizontal position of notifications on screen"
 msgstr "Хоризонтална позиция на известията на екрана"
 
-#: dist/prefs.js:488 dist/prefs.js:505
+#: _build/prefs.js:503 _build/prefs.js:520
 msgid "Fill"
 msgstr "Запълване"
 
-#: dist/prefs.js:489
+#: _build/prefs.js:504
 msgid "Left"
 msgstr "Вляво"
 
-#: dist/prefs.js:490 dist/prefs.js:507
+#: _build/prefs.js:505 _build/prefs.js:522
 msgid "Center"
 msgstr "В средата"
 
-#: dist/prefs.js:491
+#: _build/prefs.js:506
 msgid "Right"
 msgstr "Вдясно"
 
-#: dist/prefs.js:501
+#: _build/prefs.js:516 _build/preferences/labels.js:30
 msgid "Vertical Alignment"
 msgstr "Вертикално подравняване"
 
-#: dist/prefs.js:502
+#: _build/prefs.js:517
 msgid "Vertical position of notifications on screen"
 msgstr "Вертикална позиция на известията на екрана"
 
-#: dist/prefs.js:506
+#: _build/prefs.js:521
 msgid "Top"
 msgstr "Горе"
 
-#: dist/prefs.js:508
+#: _build/prefs.js:523
 msgid "Bottom"
 msgstr "Долу"
 
-#: dist/prefs.js:529
+#: _build/prefs.js:544
 msgid "Appearance"
 msgstr "Външен вид"
 
-#: dist/prefs.js:530
+#: _build/prefs.js:545
 msgid "Customize notification styles and margins"
 msgstr "Персонализиране на стиловете и полетата на известията"
 
-#: dist/prefs.js:534
+#: _build/prefs.js:549 _build/preferences/labels.js:31
 msgid "Hide App Title Row"
 msgstr "Скриване на реда със заглавието на приложението"
 
-#: dist/prefs.js:535
+#: _build/prefs.js:550
 msgid "Hide title and time row"
 msgstr "Скриване на реда със заглавието и часа"
 
-#: dist/prefs.js:542
+#: _build/prefs.js:557 _build/preferences/labels.js:32
 msgid "Enable Custom Styles"
 msgstr "Включване на персонализирани стилове"
 
-#: dist/prefs.js:543
+#: _build/prefs.js:558
 msgid "Apply custom styles to notifications"
 msgstr "Прилагане на персонализирани стилове на известията"
 
-#: dist/prefs.js:548
+#: _build/prefs.js:563 _build/preferences/labels.js:43
 msgid "Margin Top"
 msgstr "Поле отгоре"
 
-#: dist/prefs.js:562
+#: _build/prefs.js:577 _build/preferences/labels.js:44
 msgid "Margin Bottom"
 msgstr "Поле отдолу"
 
-#: dist/prefs.js:576
+#: _build/prefs.js:591 _build/preferences/labels.js:45
 msgid "Margin Left"
 msgstr "Поле отляво"
 
-#: dist/prefs.js:590
+#: _build/prefs.js:605 _build/preferences/labels.js:46
 msgid "Margin Right"
 msgstr "Поле отдясно"
 
-#: dist/prefs.js:604
+#: _build/prefs.js:619 _build/preferences/labels.js:42
 msgid "Enable Custom Margins"
 msgstr "Включване на персонализирани полета"
 
-#: dist/prefs.js:605
+#: _build/prefs.js:620
 msgid "Apply custom margins to notifications"
 msgstr "Прилагане на персонализирани полета на известията"
 
-#: dist/prefs.js:668
+#: _build/prefs.js:683
 msgid "Override"
 msgstr "Промяна"
 
-#: dist/prefs.js:669
+#: _build/prefs.js:684
 msgid "Override global setting for this pattern"
 msgstr "Промяна на глобалната настройка за този патърн"
 
-#: dist/prefs.js:723
+#: _build/prefs.js:738
 msgid "px"
 msgstr "px"
 
-#: dist/prefs.js:758
+#: _build/prefs.js:773
 msgid "Test Notifications"
 msgstr "Пробно известие"
 
-#: dist/prefs.js:764
+#: _build/prefs.js:779
 msgid "Test Application Name"
 msgstr "Пробно име на приложение"
 
-#: dist/prefs.js:769
+#: _build/prefs.js:784
 msgid "Test Notification Title"
 msgstr "Пробно заглавие на известие"
 
-#: dist/prefs.js:774
+#: _build/prefs.js:789
 msgid "Test Notification Body"
 msgstr "Пробен текст на известие"
 
-#: dist/prefs.js:779
+#: _build/prefs.js:794
 msgid "Send Test Notification"
 msgstr "Показване на пробно известие"
 
-#: dist/prefs.js:784
+#: _build/prefs.js:799
+msgid "notify-send was not found. Install it and try again."
+msgstr "notify-send не е намерен. Инсталирайте го и опитайте отново."
+
+#: _build/prefs.js:810
 msgid "Test App"
 msgstr "Пробно приложение"
 
-#: dist/prefs.js:785
+#: _build/prefs.js:811
 msgid "Test Notification"
 msgstr "Пробно известие"
 
-#: dist/prefs.js:786
+#: _build/prefs.js:812
 msgid "This is a test notification"
 msgstr "Това е пробно известие"
+
+#: _build/preferences/labels.js:9
+msgid "Override Notification Center"
+msgstr "Промяна на центъра за известия"
+
+#: _build/preferences/labels.js:10
+msgid "Override Rate Limiting"
+msgstr "Промяна на ограничението на честотата"
+
+#: _build/preferences/labels.js:11
+msgid "Override Notification Timeout"
+msgstr "Промяна на продължителността на видимостта"
+
+#: _build/preferences/labels.js:12
+msgid "Override Urgency"
+msgstr "Промяна на спешността"
+
+#: _build/preferences/labels.js:13
+msgid "Override Display"
+msgstr "Промяна на дисплея"
+
+#: _build/preferences/labels.js:14
+msgid "Override Custom Styles"
+msgstr "Промяна на персонализираните стилове"
+
+#: _build/preferences/labels.js:15
+msgid "Override Custom Margins"
+msgstr "Промяна на персонализираните полета"
+
+#: _build/preferences/labels.js:16
+msgid "Override Window Attention"
+msgstr "Промяна на вниманието от прозорец"
+
+#: _build/preferences/labels.js:23
+msgid "Rate Limiting Action"
+msgstr "Действие при ограничаване на честотата"
+
+#: _build/preferences/labels.js:33
+msgid "App Name Color"
+msgstr "Цвят на името на приложението"
+
+#: _build/preferences/labels.js:34
+msgid "Time Color"
+msgstr "Цвят на часа"
+
+#: _build/preferences/labels.js:35
+msgid "Background Color"
+msgstr "Цвят на фона"
+
+#: _build/preferences/labels.js:36
+msgid "Title Color"
+msgstr "Цвят на заглавието"
+
+#: _build/preferences/labels.js:37
+msgid "Body Text Color"
+msgstr "Цвят на съдържанието"
+
+#: _build/preferences/labels.js:38
+msgid "App Name Font Size"
+msgstr "Размер на шрифта на името на приложението"
+
+#: _build/preferences/labels.js:39
+msgid "Time Font Size"
+msgstr "Размер на шрифта на часа"
+
+#: _build/preferences/labels.js:40
+msgid "Title Font Size"
+msgstr "Размер на шрифта на заглавието"
+
+#: _build/preferences/labels.js:41
+msgid "Body Text Font Size"
+msgstr "Размер на шрифта на съдържанието"
+
+#: _build/preferences/sync.js:11
+msgid "Sync"
+msgstr "Синхронизиране"
+
+#: _build/preferences/sync.js:15
+msgid ""
+"Export your settings or import selected settings from a configuration file."
+msgstr ""
+"Изнесете настройките си или внесете избрани настройки от конфигурационен "
+"файл."
+
+#: _build/preferences/sync.js:26
+msgid "Configuration could not be transferred"
+msgstr "Конфигурацията не можа да бъде прехвърлена"
+
+#: _build/preferences/sync.js:29
+msgid "Close"
+msgstr "Затваряне"
+
+#: _build/preferences/sync.js:34
+msgid "Export configuration"
+msgstr "Изнасяне на конфигурацията"
+
+#: _build/preferences/sync.js:35 _build/preferences/sync.js:168
+msgid "Import configuration"
+msgstr "Внасяне на конфигурация"
+
+#: _build/preferences/sync.js:63
+msgid "Configuration exported"
+msgstr "Конфигурацията е изнесена"
+
+#: _build/preferences/sync.js:76
+msgid "Could not read the configuration file."
+msgstr "Конфигурационният файл не можа да бъде прочетен."
+
+#: _build/preferences/sync.js:101 _build/preferences/sync.js:171
+msgid "Cancel"
+msgstr "Отказ"
+
+#: _build/preferences/sync.js:102
+msgid "Save"
+msgstr "Запазване"
+
+#: _build/preferences/sync.js:102
+msgid "Open"
+msgstr "Отваряне"
+
+#: _build/preferences/sync.js:105
+msgid "Configuration files (*.json)"
+msgstr "Конфигурационни файлове (*.json)"
+
+#: _build/preferences/sync.js:169
+msgid ""
+"Select what to import. Expand conflicts to choose which existing settings to "
+"replace."
+msgstr ""
+"Изберете какво да бъде внесено. Разгънете конфликтите, за да изберете кои "
+"съществуващи настройки да бъдат заменени."
+
+#: _build/preferences/sync.js:172 _build/preferences/sync.js:188
+msgid "Import"
+msgstr "Внасяне"
+
+#: _build/preferences/sync.js:191
+msgid "Import global settings"
+msgstr "Внасяне на глобалните настройки"
+
+#: _build/preferences/sync.js:193
+msgid "Matches an existing pattern"
+msgstr "Съвпада със съществуващ патърн"
+
+#: _build/preferences/sync.js:194
+msgid "Add as a new pattern"
+msgstr "Добавяне като нов патърн"
+
+#: _build/preferences/sync.js:216
+msgid "Setting"
+msgstr "Настройка"
+
+#: _build/preferences/sync.js:258
+msgid ""
+"Settings changed while the import was open. Select the file again to review "
+"the latest conflicts."
+msgstr ""
+"Настройките бяха променени, докато внасянето беше отворено. Изберете файла "
+"отново, за да прегледате последните конфликти."
+
+#: _build/preferences/sync.js:281
+msgid "Global settings could not be saved."
+msgstr "Глобалните настройки не можаха да бъдат запазени."
+
+#: _build/preferences/sync.js:286
+msgid "Patterns could not be saved."
+msgstr "Патърните не можаха да бъдат запазени."
+
+#: _build/preferences/sync.js:290
+msgid "Configuration imported"
+msgstr "Конфигурацията е внесена"
+
+#~ msgid "RegExp patterns to match notifications"
+#~ msgstr "Регулярни изрази за съвпадение с известия"
+
+#~ msgid "Create a separate entry for each matching notification"
+#~ msgstr "Създаване на отделен запис за всяко съвпадащо известие"
+
+#~ msgid "Keep showing notifications even when user is idle"
+#~ msgstr "Показване на известия, дори когато потребителят не прави нищо"
 
 #~ msgid "General"
 #~ msgstr "Общи"
@@ -464,15 +674,6 @@ msgstr "Това е пробно известие"
 
 #~ msgid "App name matches regex:"
 #~ msgstr "Името на приложението отговаря на следния регулярен израз:"
-
-#~ msgid "Background"
-#~ msgstr "Фон"
-
-#~ msgid "Body Text"
-#~ msgstr "Текст"
-
-#~ msgid "Time"
-#~ msgstr "Време"
 
 #~ msgid "App Name:"
 #~ msgstr "Име на приложението:"

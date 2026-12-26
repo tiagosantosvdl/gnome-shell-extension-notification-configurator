@@ -2,7 +2,7 @@ import type Gio from "gi://Gio?version=2.0";
 
 import type { NotificationTheme } from "./constants.js";
 import { DEFAULT_THEME } from "./constants.js";
-import { TypedEventEmitter } from "./event-emitter.js";
+import { compileMatcher, type NotificationText } from "./matching.js";
 import type {
   Margins,
   NotificationAction,
@@ -100,45 +100,43 @@ export type PatternConfigurationPrefs = {
 
 export type GlobalConfiguration = Configuration;
 export type PatternConfiguration = Configuration & PatternConfigurationPrefs;
-type MatchableText = string | null;
 
-type SettingsEvents = {
-  colorsEnabledChanged: [boolean];
-  rateLimitingEnabledChanged: [boolean];
-  filteringEnabledChanged: [boolean];
-  notificationThresholdChanged: [number];
-  notificationPositionChanged: [Position];
-  verticalPositionChanged: [VerticalPosition];
-  fullscreenEnabledChanged: [boolean];
-  notificationTimeoutChanged: [number];
-  ignoreIdleChanged: [boolean];
-  alwaysNormalUrgencyChanged: [boolean];
-  activateWindowOnAttentionChanged: [boolean];
+/** What applies to one notification: the first matching pattern that overrides a section, else the global one. */
+export type EffectiveConfiguration = Pick<
+  Configuration,
+  "notificationCenter" | "rateLimiting" | "timeout" | "urgency" | "windowAttention"
+> & {
+  filter: NotificationAction | null;
+  position: Position;
+  verticalPosition: VerticalPosition;
+  hideAppTitleRow: boolean;
+  theme: NotificationTheme | null;
+  margins: Margins | null;
+};
+
+type CompiledPattern = {
+  configuration: PatternConfiguration;
+  matches: (text: NotificationText) => boolean;
 };
 
 export class SettingsManager {
-  private settings: Gio.Settings;
   private settingSignals: number[] = [];
+  private listeners: (() => void)[] = [];
+  private stored = "";
+  private globalConfiguration = SettingsManager.defaultGlobalConfiguration();
+  private patterns: CompiledPattern[] = [];
 
-  private _colorsEnabled = true;
-  private _rateLimitingEnabled = true;
-  private _filteringEnabled = false;
-  private _fullscreenEnabled = false;
-  private _notificationThreshold = 5000;
-  private _notificationTimeout = 4000;
-  private _ignoreIdle = true;
-  private _alwaysNormalUrgency = false;
-  private _activateWindowOnAttention = false;
-  private _globalConfiguration: GlobalConfiguration =
-    SettingsManager.defaultGlobalConfiguration();
-  private _patterns: PatternConfiguration[] = [];
-
-  events = new TypedEventEmitter<SettingsEvents>();
-
-  constructor(settings: Gio.Settings) {
-    this.settings = settings;
-    this.listen();
+  constructor(private settings: Gio.Settings) {
     this.load();
+    for (const key of ["global", "patterns"]) {
+      this.settingSignals.push(
+        settings.connect(`changed::${key}`, () => {
+          // "dconf update" reports every key as changed, also when none is
+          if (!this.load()) return;
+          for (const listener of this.listeners) listener();
+        }),
+      );
+    }
   }
 
   static defaultGlobalConfiguration(): GlobalConfiguration {
@@ -232,294 +230,62 @@ export class SettingsManager {
   }
 
   dispose() {
-    for (const signal of this.settingSignals) {
-      this.settings.disconnect(signal);
+    for (const signal of this.settingSignals) this.settings.disconnect(signal);
+    this.settingSignals = [];
+    this.listeners = [];
+  }
+
+  onChanged(listener: () => void) {
+    this.listeners.push(listener);
+  }
+
+  /** The position of notifications without a pattern, or null while the extension is switched off. */
+  get display() {
+    return this.globalConfiguration.enabled ? this.globalConfiguration.display : null;
+  }
+
+  /** The configuration for a notification or window, or null while the extension is switched off. */
+  configurationFor(text: NotificationText): EffectiveConfiguration | null {
+    const global = this.globalConfiguration;
+    if (!global.enabled) return null;
+    const patterns: PatternConfiguration[] = [];
+    for (const { configuration, matches } of this.patterns) {
+      if (matches(text)) patterns.push(configuration);
     }
-  }
+    const section = (key: keyof PatternOverrides) =>
+      patterns.find((pattern) => pattern.overrides[key]) ?? global;
 
-  get colorsEnabled() {
-    return this._colorsEnabled;
-  }
-
-  get rateLimitingEnabled() {
-    return this._rateLimitingEnabled;
-  }
-
-  get filteringEnabled() {
-    return this._filteringEnabled;
-  }
-
-  get fullscreenEnabled() {
-    return this._fullscreenEnabled;
-  }
-
-  get notificationThreshold() {
-    return this._notificationThreshold;
-  }
-
-  get notificationTimeout() {
-    return this._notificationTimeout;
-  }
-
-  get ignoreIdle() {
-    return this._ignoreIdle;
-  }
-
-  get alwaysNormalUrgency() {
-    return this._alwaysNormalUrgency;
-  }
-
-  get activateWindowOnAttention() {
-    return this._activateWindowOnAttention;
-  }
-
-  get notificationPosition() {
-    return this._globalConfiguration.display.notificationPosition;
-  }
-
-  get verticalPosition() {
-    return this._globalConfiguration.display.verticalPosition;
-  }
-
-  getPositionFor(source: string, title: string, body: string): Position {
-    const pattern = this.findPatternBy(
-      source,
-      title,
-      body,
-      (pattern) => pattern.overrides.display,
-    );
-    return (
-      pattern?.display.notificationPosition ??
-      this._globalConfiguration.display.notificationPosition
-    );
-  }
-
-  getVerticalPositionFor(
-    source: string,
-    title: string,
-    body: string,
-  ): VerticalPosition {
-    const pattern = this.findPatternBy(
-      source,
-      title,
-      body,
-      (pattern) => pattern.overrides.display,
-    );
-    return (
-      pattern?.display.verticalPosition ??
-      this._globalConfiguration.display.verticalPosition
-    );
-  }
-
-  shouldHideAppTitleRowFor(
-    source: string,
-    title: string,
-    body: string,
-  ): boolean {
-    const pattern = this.findPatternBy(
-      source,
-      title,
-      body,
-      (pattern) => pattern.overrides.colors || pattern.overrides.margins,
-    );
-    return (
-      pattern?.display.hideAppTitleRow ??
-      this._globalConfiguration.display.hideAppTitleRow
-    );
-  }
-
-  getFilterFor(
-    source: string,
-    title: string,
-    body: string,
-  ): NotificationAction | null {
-    return (
-      this.findPatternBy(
-        source,
-        title,
-        body,
-        (pattern) => pattern.filtering.enabled,
-      )?.filtering.action ?? null
-    );
-  }
-
-  isValidRegexPattern(pattern: string): boolean {
-    if (!pattern.trim()) {
-      return true;
-    }
-    try {
-      new RegExp(pattern, "i");
-      return true;
-    } catch {
-      return false;
-    }
-  }
-
-  getThemeFor(source: string, title: string, body: string) {
-    const pattern = this.findPatternBy(
-      source,
-      title,
-      body,
-      (pattern) => pattern.overrides.colors && pattern.colors.enabled,
-    );
-    if (pattern) return pattern.colors.theme;
-    if (this._globalConfiguration.colors.enabled) {
-      return this._globalConfiguration.colors.theme;
-    }
-    return undefined;
-  }
-
-  getMarginsFor(source: string, title: string, body: string): Margins | null {
-    const pattern = this.findPatternBy(
-      source,
-      title,
-      body,
-      (pattern) => pattern.overrides.margins && pattern.margins.enabled,
-    );
-    if (pattern) return pattern.margins;
-    if (this._globalConfiguration.margins.enabled) {
-      return this._globalConfiguration.margins;
-    }
-    return null;
-  }
-
-  getConfigurationFor(
-    source: MatchableText,
-    title: MatchableText,
-    body: MatchableText,
-  ): Configuration {
-    const matchedPattern = this.findPatternBy(source, title, body);
-    if (!matchedPattern) {
-      return this._globalConfiguration;
-    }
-    const overrides = matchedPattern.overrides;
+    const styles = patterns.find((pattern) => pattern.overrides.colors && pattern.colors.enabled) ?? global;
+    const spacing = patterns.find((pattern) => pattern.overrides.margins && pattern.margins.enabled) ?? global;
+    const appearance = patterns.find((pattern) => pattern.overrides.colors || pattern.overrides.margins) ?? global;
+    const { display } = section("display");
     return {
-      ...this._globalConfiguration,
-      enabled: matchedPattern.enabled,
-      notificationCenter: overrides.notificationCenter
-        ? matchedPattern.notificationCenter
-        : this._globalConfiguration.notificationCenter,
-      rateLimiting: overrides.rateLimiting
-        ? matchedPattern.rateLimiting
-        : this._globalConfiguration.rateLimiting,
-      timeout: overrides.timeout
-        ? matchedPattern.timeout
-        : this._globalConfiguration.timeout,
-      urgency: overrides.urgency
-        ? matchedPattern.urgency
-        : this._globalConfiguration.urgency,
-      display: overrides.display
-        ? matchedPattern.display
-        : this._globalConfiguration.display,
-      colors: overrides.colors
-        ? matchedPattern.colors
-        : this._globalConfiguration.colors,
-      margins: overrides.margins
-        ? matchedPattern.margins
-        : this._globalConfiguration.margins,
-      windowAttention: overrides.windowAttention
-        ? matchedPattern.windowAttention
-        : this._globalConfiguration.windowAttention,
+      filter: patterns.find((pattern) => pattern.filtering.enabled)?.filtering.action ?? null,
+      notificationCenter: section("notificationCenter").notificationCenter,
+      rateLimiting: section("rateLimiting").rateLimiting,
+      timeout: section("timeout").timeout,
+      urgency: section("urgency").urgency,
+      windowAttention: section("windowAttention").windowAttention,
+      position: display.notificationPosition,
+      verticalPosition: display.verticalPosition,
+      hideAppTitleRow: appearance.display.hideAppTitleRow,
+      theme: styles.colors.enabled ? styles.colors.theme : null,
+      margins: spacing.margins.enabled ? spacing.margins : null,
     };
   }
 
-  shouldActivateWindowOnAttentionFor(
-    source: MatchableText,
-    title: MatchableText,
-    body: MatchableText,
-  ): boolean {
-    const configuration = this.getConfigurationFor(source, title, body);
-    if (!configuration.enabled) {
-      return false;
-    }
-    return configuration.windowAttention.activateInstead;
-  }
-
-  shouldDisableNotificationGroupingFor(
-    source: MatchableText,
-    title: MatchableText,
-    body: MatchableText,
-  ): boolean {
-    const configuration = this.getConfigurationFor(source, title, body);
-    if (!configuration.enabled) {
-      return false;
-    }
-    return configuration.notificationCenter.disableGrouping;
-  }
-
-  private load() {
-    this._globalConfiguration = SettingsManager.parseGlobalConfiguration(
-      this.settings.get_string("global"),
-    );
-    this._patterns = SettingsManager.parsePatternConfigurations(
-      this.settings.get_string("patterns"),
-    );
-    this._colorsEnabled =
-      this._globalConfiguration.colors.enabled ||
-      this._patterns.some(
-        (pattern) =>
-          pattern.enabled && pattern.overrides.colors && pattern.colors.enabled,
-      );
-    this._rateLimitingEnabled =
-      this._globalConfiguration.rateLimiting.enabled ||
-      this._patterns.some(
-        (pattern) =>
-          pattern.enabled &&
-          pattern.overrides.rateLimiting &&
-          pattern.rateLimiting.enabled,
-      );
-    this._filteringEnabled = this._patterns.some(
-      (pattern) => pattern.enabled && pattern.filtering.enabled,
-    );
-    this._fullscreenEnabled =
-      this._globalConfiguration.display.enableFullscreen;
-    this._notificationThreshold =
-      this._globalConfiguration.rateLimiting.notificationThreshold;
-    this._notificationTimeout =
-      this._globalConfiguration.timeout.notificationTimeout;
-    this._ignoreIdle = this._globalConfiguration.timeout.ignoreIdle;
-    this._alwaysNormalUrgency =
-      this._globalConfiguration.urgency.alwaysNormalUrgency;
-    this._activateWindowOnAttention =
-      this._globalConfiguration.windowAttention.activateInstead;
-  }
-
-  private listen() {
-    const emitChanges = () => {
-      this.events.emit("colorsEnabledChanged", this._colorsEnabled);
-      this.events.emit("rateLimitingEnabledChanged", this._rateLimitingEnabled);
-      this.events.emit("filteringEnabledChanged", this._filteringEnabled);
-      this.events.emit(
-        "notificationThresholdChanged",
-        this._notificationThreshold,
-      );
-      this.events.emit(
-        "notificationPositionChanged",
-        this.notificationPosition,
-      );
-      this.events.emit("verticalPositionChanged", this.verticalPosition);
-      this.events.emit("fullscreenEnabledChanged", this._fullscreenEnabled);
-      this.events.emit("notificationTimeoutChanged", this._notificationTimeout);
-      this.events.emit("ignoreIdleChanged", this._ignoreIdle);
-      this.events.emit("alwaysNormalUrgencyChanged", this._alwaysNormalUrgency);
-      this.events.emit(
-        "activateWindowOnAttentionChanged",
-        this._activateWindowOnAttention,
-      );
-    };
-
-    this.settingSignals.push(
-      this.settings.connect("changed::global", () => {
-        this.load();
-        emitChanges();
-      }),
-    );
-    this.settingSignals.push(
-      this.settings.connect("changed::patterns", () => {
-        this.load();
-        emitChanges();
-      }),
-    );
+  /** Reads the settings; false when they are the ones already in use. */
+  private load(): boolean {
+    const global = this.settings.get_string("global");
+    const patterns = this.settings.get_string("patterns");
+    const stored = JSON.stringify([global, patterns]);
+    if (stored === this.stored) return false;
+    this.stored = stored;
+    this.globalConfiguration = SettingsManager.parseGlobalConfiguration(global);
+    this.patterns = SettingsManager.parsePatternConfigurations(patterns)
+      .filter((pattern) => pattern.enabled)
+      .map((configuration) => ({ configuration, matches: compileMatcher(configuration.matcher) }));
+    return true;
   }
 
   static parseGlobalConfiguration(value: string): GlobalConfiguration {
@@ -536,7 +302,7 @@ export class SettingsManager {
 
   static parsePatternConfigurations(value: string): PatternConfiguration[] {
     try {
-      const parsed = JSON.parse(value);
+      const parsed: unknown = JSON.parse(value);
       if (!Array.isArray(parsed)) {
         return [];
       }
@@ -673,60 +439,5 @@ export class SettingsManager {
         ),
       },
     };
-  }
-
-  private findPatternBy(
-    source: MatchableText,
-    title: MatchableText,
-    body: MatchableText,
-    predicate: (pattern: PatternConfiguration) => boolean = () => true,
-  ): PatternConfiguration | null {
-    for (const pattern of this._patterns) {
-      if (!pattern.enabled || !predicate(pattern)) {
-        continue;
-      }
-      if (this.matchesMatcher(pattern.matcher, source, title, body)) {
-        return pattern;
-      }
-    }
-    return null;
-  }
-
-  private matchesMatcher(
-    matcher: Matcher,
-    source: MatchableText,
-    title: MatchableText,
-    body: MatchableText,
-  ): boolean {
-    const titleMatches = this.matchesMatcherField(matcher.title, title);
-    const bodyMatches = this.matchesMatcherField(matcher.body, body);
-    const appNameMatches = this.matchesMatcherField(matcher.appName, source);
-    return titleMatches && bodyMatches && appNameMatches;
-  }
-
-  private matchesMatcherField(pattern: string, value: MatchableText): boolean {
-    const matcher = pattern.trim();
-    if (!matcher) {
-      return true;
-    }
-    if (value === null) {
-      return true;
-    }
-    if (!value.trim()) {
-      return false;
-    }
-    return this.matchesRegex(value, matcher);
-  }
-
-  private matchesRegex(text: string, pattern: string): boolean {
-    if (!pattern.trim()) {
-      return false;
-    }
-    try {
-      const regex = new RegExp(pattern, "i");
-      return regex.test(text);
-    } catch {
-      return false;
-    }
   }
 }

@@ -1,7 +1,7 @@
 {
   "name": "gnome-shell-notification-configurator",
   "description": "GNOME Shell notification configurator",
-  "version": "2.6.1",
+  "version": "31.0.0",
   "keywords": [],
   "scripts": {
     "start": "./scripts/cli dev",
@@ -13,27 +13,30 @@
     "install:local": "./scripts/cli install",
     "pack": "./scripts/cli pack",
     "translate": "./scripts/cli translate",
-    "format": "biome check --write src"
+    "lint": "eslint .",
+    "lint:fix": "eslint --fix .",
+    "check": "tsc --noEmit",
+    "release": "make release"
   },
   "author": "ExposedCat",
   "license": "GPL-3.0-or-later",
   "devDependencies": {
+    "@eslint/js": "^9.39.5",
     "@girs/gda-5.0": "^5.0.0-4.0.0-beta.14",
+    "@stylistic/eslint-plugin": "^5.10.0",
     "@types/node": "^22.4.0",
-    "typescript": "^6.0.2"
+    "eslint": "^9.39.5",
+    "typescript": "^6.0.2",
+    "typescript-eslint": "^8.77.0"
   },
   "type": "module",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ExposedCat/gnome-shell-notification-cleaner.git"
+    "url": "git+https://github.com/tiagosantosvdl/gnome-shell-extension-notification-configurator.git"
   },
-  "bugs": {
-    "url": "https://github.com/ExposedCat/gnome-shell-notification-cleaner/issues"
-  },
-  "homepage": "https://github.com/ExposedCat/gnome-shell-notification-cleaner#readme",
+  "homepage": "https://github.com/tiagosantosvdl/gnome-shell-extension-notification-configurator#readme",
   "sideEffects": false,
   "dependencies": {
-    "@biomejs/biome": "^1.9.4",
     "@girs/gjs": "^4.0.0-beta.7",
     "@girs/gnome-shell": "^46.0.1"
   }
